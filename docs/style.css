@@ -272,3 +272,26 @@ h2{font-size:clamp(3rem,7vw,5.2rem)}
   linear-gradient(90deg,rgba(11,9,8,.88) 0%,rgba(11,9,8,.66) 45%,rgba(11,9,8,.50) 100%),
   linear-gradient(180deg,rgba(11,9,8,.55) 0%,rgba(11,9,8,.25) 45%,rgba(11,9,8,.85) 100%),
   image-set(url("img/photos/hero-night-fire-pits.webp") type("image/webp"), url("img/photos/hero-night-fire-pits.jpg") type("image/jpeg"))}
+
+/* aspect-ratio safety: never distort photos */
+img{height:auto}
+.brand img,.footer img{height:auto}
+.brand img{height:26px;width:auto}
+.hero-photo img{height:auto;aspect-ratio:4/3;max-height:none;object-fit:cover;object-position:center 40%}
+@media (max-width:860px){.hero-photo img{aspect-ratio:4/3;max-height:none}}
+.roster.profiles .pf{height:auto;aspect-ratio:4/5;object-fit:cover}
+.roster.profiles img[src*="tom.jpg"]{object-position:center 20%}
+.roster.profiles img[src*="jack-strat.jpg"]{object-position:center 30%}
+.roster.profiles img[src*="oscar-bass-beach.jpg"]{object-position:center 25%}
+.roster.profiles img[src*="brett-kitchen.jpg"]{object-position:center 30%}
+.roster.profiles img[src*="shaun.jpg"]{object-position:center 30%}
+.pg img,.pg.tall img,.pg.wide img{height:auto;object-fit:cover}
+.art-grid img{object-fit:cover}
+.poster img{object-fit:cover}
+.lightbox img{width:auto;height:auto;object-fit:contain}
+
+/* Meet the band hero banner: Tom's fire-pit crop, native ratio, never cropped or stretched */
+.band-banner.meet-hero{border-radius:20px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.9),0 0 0 1px var(--line)}
+.band-banner.meet-hero .lb{border-radius:20px}
+.band-banner.meet-hero img{display:block;width:100%;height:auto;aspect-ratio:839/537;object-fit:cover;object-position:center}
+@media (max-width:700px){.band-banner.meet-hero{border-radius:14px}.band-banner.meet-hero .lb{border-radius:14px}.band-banner.meet-hero img{aspect-ratio:839/537}}
