@@ -148,8 +148,8 @@
         if(n.note) ev.description=n.note+" "+(n.time||"")+" at "+n.venue+"."; else ev.description="Fireside Chats live at "+n.venue+", "+(n.address||"")+".";
         var a=(n.address||"").split(","); 
         ev.location={"@type":"Place","name":n.venue,"address":{"@type":"PostalAddress","streetAddress":a[0]||"","addressLocality":(a[1]||"").trim()||"Newport Beach","addressRegion":"CA","postalCode":((/\b\d{5}\b/.exec(n.address||"")||[""])[0]),"addressCountry":"US"}};
-        if(n.poster) ev.image=["https://firesidechatsoc.com/"+n.poster,"https://firesidechatsoc.com/img/og-preview.jpg"];
-        else ev.image=["https://firesidechatsoc.com/img/og-preview.jpg"];
+        if(n.poster) ev.image=["https://firesidechatsoc.com/"+n.poster,"https://firesidechatsoc.com/img/og-preview-campfire.jpg"];
+        else ev.image=["https://firesidechatsoc.com/img/og-preview-campfire.jpg"];
       }
       node.textContent=JSON.stringify(g);
     }catch(e){}
