@@ -155,6 +155,16 @@
 .getlist .btn-list:hover,.getlist .btn-list:focus-visible{background:rgba(232,100,42,.14);color:var(--gold);border-color:var(--gold)}
 .ig-field{margin:16px 0 0}
 .ig-field input{font-size:16px}
+.shout .field textarea,.shout .field select{font:inherit;font-size:16px;color:var(--text);background:var(--panel);border:1px solid rgba(246,236,226,.16);border-radius:12px;padding:15px 16px;width:100%;color-scheme:dark}
+.shout .field select:focus,.shout .field textarea:focus{outline:none;border-color:var(--ember2);box-shadow:0 0 0 4px rgba(232,100,42,.18)}
+.shout .count{font-size:.78rem;color:#8d7d70;text-align:right;margin-top:4px}
+.crew{margin:18px 0 6px;padding:16px;border-radius:14px;border:1.5px dashed rgba(242,182,70,.55);background:linear-gradient(135deg,rgba(242,182,70,.10),rgba(232,100,42,.08))}
+.crew h3{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:1.7rem;letter-spacing:.03em;line-height:1.05;margin:0 0 6px;color:var(--gold)}
+.crew p{margin:0 0 12px;color:var(--soft)}
+.crew-toggle{display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:700;color:var(--text);min-height:44px}
+.crew-toggle input{width:26px;height:26px;accent-color:var(--ember2);flex:none}
+.ig-field.need label{color:var(--gold)}
+.ig-field.need input{border-color:var(--ember2);box-shadow:0 0 0 4px rgba(232,100,42,.18)}
 </style>
 </head>
 <body>
@@ -238,6 +248,39 @@
     </section>
 
 
+    <!-- Shout-outs -->
+    <section class="card shout" id="shoutout" aria-labelledby="shout-h">
+      <span class="num">No email needed</span>
+      <h2 id="shout-h">Celebrating something?</h2>
+      <p class="blurb">Birthday, anniversary, bachelorette, new job, or just out of the house for once? Tell us who and why, and we'll try to give them a shout from the stage. No promises on the timing, we're busy playing.</p>
+      <form id="shout-form" novalidate>
+        <div class="field">
+          <label for="shout-name">Who's it for? <span class="opt">(a person, a crew, or an event)</span></label>
+          <input id="shout-name" name="shout-name" type="text" maxlength="40" autocomplete="off" placeholder="Jenny, or the Acme holiday party">
+        </div>
+        <div class="field">
+          <label for="shout-occasion">What's the occasion?</label>
+          <select id="shout-occasion" name="shout-occasion">
+            <option value="Birthday">Birthday</option>
+            <option value="Anniversary">Anniversary</option>
+            <option value="Bachelor/ette">Bachelor/ette</option>
+            <option value="Engagement">Engagement</option>
+            <option value="Event or group">Event or group</option>
+            <option value="Just because">Just because</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="shout-note">Short note <span class="opt">(optional)</span></label>
+          <textarea id="shout-note" name="shout-note" rows="2" maxlength="120" placeholder="Turning 40, deny everything"></textarea>
+          <div class="count"><span id="shout-count">0</span>/120</div>
+        </div>
+        <div class="hp" aria-hidden="true"><label for="shout-website">Website</label><input id="shout-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <button class="btn btn-primary" type="submit">Request a shout-out</button>
+        <p class="msg" id="shout-msg" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
     <a class="raffle" href="#join" aria-label="Personal serenade raffle: join the crew to enter">
       <span class="raffle-tag">Tonight only &middot; raffle</span>
       <span class="raffle-title">Win a <em>personal serenade</em> from the band</span>
@@ -298,8 +341,14 @@
           Pick photos &amp; videos</label>
         <input id="file-input" type="file" multiple accept="image/*,video/*" class="hp-file">
         <p class="fineprint" style="font-style:normal" id="upload-hint">Straight from your camera roll. No sign-in, no app. Up to 20 files, 2 GB each.</p>
+        <div class="crew" id="crew-call">
+          <h3>Our professional video team is in Jamaica. Help us out!</h3>
+          <p>Grab your phone, shoot the show, send us the good stuff. Get credit (by @you) when we post it.</p>
+          <label class="crew-toggle" for="up-photog"><input id="up-photog" type="checkbox"><span>I'm on the crew tonight</span></label>
+          <p class="msg" id="photog-msg" role="status" aria-live="polite" style="margin:8px 0 0"></p>
+        </div>
         <div class="field ig-field">
-          <label for="up-ig">Your Instagram @ <span class="opt">(optional, so we can tag you)</span></label>
+          <label for="up-ig">Your Instagram @ <span class="opt" id="ig-opt">(optional, so we can tag you)</span></label>
           <input id="up-ig" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="yourhandle">
         </div>
         <details class="who">

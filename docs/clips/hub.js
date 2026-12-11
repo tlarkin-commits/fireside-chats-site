@@ -218,6 +218,39 @@
     else { reqMsg.className = "msg ok"; reqMsg.textContent = "Request sent: " + song + ". We'll see what we can do."; }
   });
 
+  // ---- Shout-outs (no email needed). Logged to the Sheet as type "shoutout":
+  //      name column = who it's for, song column = "Occasion: note". Uses the same hidden-form path as requests.
+  var shoutForm = document.getElementById("shout-form");
+  if (shoutForm) {
+    var shoutNote = document.getElementById("shout-note");
+    var shoutCount = document.getElementById("shout-count");
+    var shoutMsg = document.getElementById("shout-msg");
+    var shoutBusy = false;
+    shoutNote.addEventListener("input", function () { shoutCount.textContent = String(shoutNote.value.length); });
+    document.getElementById("shout-name").addEventListener("input", function () { if (shoutMsg.className.indexOf("err") !== -1) { shoutMsg.className = "msg"; shoutMsg.textContent = ""; } });
+    shoutForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (shoutForm.website && shoutForm.website.value) return;
+      var who = clean(document.getElementById("shout-name").value, 40);
+      var occasion = clean(document.getElementById("shout-occasion").value, 30) || "Other";
+      var note = clean(shoutNote.value, 120);
+      if (!who) {
+        shoutMsg.className = "msg err";
+        shoutMsg.textContent = "Who's it for? Even a first name will do.";
+        document.getElementById("shout-name").focus();
+        return;
+      }
+      if (shoutBusy) return;
+      shoutBusy = true;
+      setTimeout(function () { shoutBusy = false; }, 4000);
+      send("shoutout", { name: who, song: occasion + (note ? ": " + note : "") });
+      shoutForm.reset();
+      shoutCount.textContent = "0";
+      shoutMsg.className = "msg ok";
+      shoutMsg.textContent = "Got it. We'll try to give " + who + " a shout from the stage. No promises on the timing, we're busy playing.";
+    });
+  }
+
   // ---- 5. Next shows (from the site's gig list) ----
   var list = document.getElementById("show-list");
   var gigs = (window.FIRESIDE_GIGS || []).slice();
@@ -287,6 +320,65 @@
       var h = cleanIg(igInput.value);
       try { if (h) localStorage.setItem(LS_IG, h); else localStorage.removeItem(LS_IG); } catch (e) {}
     });
+  }
+
+  // ---- "I'm on the crew tonight" (guest photographer) ----
+  var FORM_URL2 = "https://docs.google.com/forms/d/e/1FAIpQLSdDR0Jv7Jva0HZbnSauQQSZjlvZyTYTA5w4pmDsG-Bfzjb8GQ/formResponse";
+  var FIELDS2 = { name: "entry.1540328997", show: "entry.194698200", type: "entry.1201806802", page: "entry.1366739147" };
+  var photog = document.getElementById("up-photog");
+  var photogMsg = document.getElementById("photog-msg");
+  var igField = igInput ? igInput.closest(".ig-field") : null;
+  var igOpt = document.getElementById("ig-opt");
+  var LS_PHOTOG = "fc_photog";
+  var pendingFiles = null;
+  function logPhotographer(handle) {
+    var key = "fc_photog_logged_" + SHOW + "_" + handle.toLowerCase();
+    try { if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); } catch (e) {}
+    var body = new URLSearchParams();
+    body.set(FIELDS2.type, "photographer");
+    body.set(FIELDS2.show, SHOW);
+    body.set(FIELDS2.page, location.pathname);
+    body.set(FIELDS2.name, "@" + handle);
+    try {
+      fetch(FORM_URL2, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" }, body: body.toString(), keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+  function crewState() {
+    var on = !!(photog && photog.checked);
+    if (igField) igField.classList.toggle("need", on && !igHandle());
+    if (igOpt) igOpt.textContent = on ? "(required for crew credit)" : "(optional, so we can tag you)";
+    if (igInput) igInput.required = on;
+    if (!photogMsg) return;
+    if (!on) { photogMsg.className = "msg"; photogMsg.textContent = ""; return; }
+    if (igHandle()) {
+      photogMsg.className = "msg ok";
+      photogMsg.textContent = "You're on the crew. We'll credit @" + igHandle() + " when we post your stuff.";
+    } else {
+      photogMsg.className = "msg err";
+      photogMsg.textContent = "Add your Instagram @ below so we know who to credit.";
+    }
+  }
+  function crewCommit() {
+    crewState();
+    if (photog && photog.checked && igHandle()) {
+      logPhotographer(igHandle());
+      if (pendingFiles) { var pf = pendingFiles; pendingFiles = null; acceptFiles(pf); }
+    }
+  }
+  if (photog) {
+    try { if (localStorage.getItem(LS_PHOTOG) === "1") photog.checked = true; } catch (e) {}
+    photog.addEventListener("change", function () {
+      try { localStorage.setItem(LS_PHOTOG, photog.checked ? "1" : "0"); } catch (e) {}
+      crewState();
+      if (photog.checked && !igHandle() && igInput) igInput.focus();
+      crewCommit();
+    });
+    if (igInput) {
+      igInput.addEventListener("input", crewState);
+      igInput.addEventListener("change", crewCommit);
+      igInput.addEventListener("blur", crewCommit);
+    }
+    crewState();
   }
 
   function fanInfo() {
@@ -458,10 +550,7 @@
   }
   function beforeUnload(e) { e.preventDefault(); e.returnValue = ""; }
 
-  input.addEventListener("change", function () {
-    if (!ready()) return;
-    var files = Array.prototype.slice.call(input.files || []);
-    input.value = "";
+  function acceptFiles(files) {
     if (!files.length) return;
     msg.className = "msg"; msg.textContent = "";
     var problems = [];
@@ -476,5 +565,22 @@
     });
     if (problems.length) { msg.className = "msg err"; msg.textContent = problems.join(" "); }
     runQueue();
+  }
+
+  input.addEventListener("change", function () {
+    if (!ready()) return;
+    var files = Array.prototype.slice.call(input.files || []);
+    input.value = "";
+    if (!files.length) return;
+    // Crew members need an IG handle so we can credit them; hold the files until it's filled in.
+    if (photog && photog.checked && !igHandle()) {
+      pendingFiles = (pendingFiles || []).concat(files);
+      msg.className = "msg err";
+      msg.textContent = "Add your Instagram @ in the box below and your " + pendingFiles.length + (pendingFiles.length === 1 ? " file sends" : " files send") + " right away.";
+      crewState();
+      if (igInput) { igInput.scrollIntoView({ behavior: "smooth", block: "center" }); igInput.focus(); }
+      return;
+    }
+    acceptFiles(files);
   });
 })();

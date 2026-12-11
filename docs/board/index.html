@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Stage Request Board | Fireside Chats</title>
+<title>Stage Board | Fireside Chats</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#0b0908">
 <meta name="color-scheme" content="dark">
@@ -33,11 +33,17 @@ li.req.new{animation:flash 6s ease-out 1;border-color:#ff8a3d}
 .empty,.note{padding:26px 16px;border-radius:14px;border:1px dashed rgba(242,182,70,.4);color:#bfae9f;text-align:center;font-size:1.2rem}
 .note{margin-top:12px;font-size:1rem;border-color:rgba(255,143,122,.5);color:#ff8f7a}
 [hidden]{display:none!important}
+li.req.shout{background:linear-gradient(135deg,#2a1d0c,#1a1411);border:2px solid #f2b646}
+li.req.shout .tag{grid-column:1 / -1;font-size:clamp(.85rem,3vw,1.05rem);letter-spacing:.22em;text-transform:uppercase;font-weight:800;color:#f2b646}
+li.req.shout .song{color:#fff3d6}
+li.req.shout .meta{color:#e6d3b3;font-size:clamp(1.05rem,3.6vw,1.4rem)}
+li.req.shout.new{animation:flashg 6s ease-out 1}
+@keyframes flashg{0%{background:#f2b646;box-shadow:0 0 0 4px rgba(242,182,70,.55)}30%{background:#6b4a10}100%{background:#2a1d0c}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Song <span>requests</span></h1>
+  <h1>Stage <span>board</span></h1>
   <div class="status"><b id="count"></b><br><span id="updated">Loading...</span><br><span id="show-name"></span></div>
 </header>
 <div class="controls">
@@ -46,7 +52,7 @@ li.req.new{animation:flash 6s ease-out 1;border-color:#ff8a3d}
   <button id="refresh-btn" type="button">Refresh now</button>
 </div>
 <ol id="list" aria-live="polite"></ol>
-<p class="empty" id="empty" hidden>No requests yet. The crowd is being shy.</p>
+<p class="empty" id="empty" hidden>Nothing yet. The crowd is being shy.</p>
 <p class="note" id="note" hidden></p>
 
 <script>window.FC_UPLOAD_ENDPOINT = "https://script.google.com/macros/s/AKfycbw6AMK3B83v71-Tm1PTsu7wUVkOd9XBDLQPM3J8cczeMX-7WF2hWsb57YL_5fBe7O5C/exec";</script>
@@ -75,7 +81,7 @@ li.req.new{animation:flash 6s ease-out 1;border-color:#ff8a3d}
   var wakeLock = null, wantWake = false;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function keyOf(r) { return String(r.timestamp || "") + "|" + String(r.song || "") + "|" + String(r.name || ""); }
+  function keyOf(r) { return String(r.kind || "") + "|" + String(r.timestamp || "") + "|" + String(r.song || r.occasion || "") + "|" + String(r.name || ""); }
   function firstName(n) {
     n = String(n || "").trim();
     if (!n || n.indexOf("@") !== -1) return "";   // never show an email
@@ -96,13 +102,19 @@ li.req.new{animation:flash 6s ease-out 1;border-color:#ff8a3d}
     listEl.innerHTML = items.map(function (r) {
       var k = keyOf(r);
       var isNew = highlight[k] && now - highlight[k] < 20000;
+      if (r.kind === "shoutout") {
+        return '<li class="req shout' + (isNew ? " new" : "") + '"><div class="tag">Shout-out &middot; ' + esc(r.occasion) + '</div>' +
+          '<div class="song">' + esc(r.name) + '</div>' +
+          '<div class="age">' + esc(ago(r.timestamp)) + '</div>' +
+          (r.note ? '<div class="meta">' + esc(r.note) + '</div>' : '') + '</li>';
+      }
       var who = firstName(r.name);
       return '<li class="req' + (isNew ? " new" : "") + '"><div class="song">' + esc(r.song) + '</div>' +
         '<div class="age">' + esc(ago(r.timestamp)) + '</div>' +
         (who ? '<div class="meta">from <span class="who">' + esc(who) + '</span></div>' : '') + '</li>';
     }).join("");
     emptyEl.hidden = items.length > 0;
-    countEl.textContent = items.length ? items.length + (items.length === 1 ? " request" : " requests") : "";
+    countEl.textContent = items.length ? items.length + (items.length === 1 ? " item" : " items") : "";
   }
 
   function note(msg) { noteEl.hidden = !msg; noteEl.textContent = msg || ""; }
@@ -119,8 +131,11 @@ li.req.new{animation:flash 6s ease-out 1;border-color:#ff8a3d}
         note("");
         // Only song, first name and timestamp are used. Anything else in the response is ignored.
         var next = res.requests.slice(0, 50).map(function (r) {
-          return { song: String(r.song || "").slice(0, 120), name: firstName(r.name), timestamp: String(r.timestamp || "") };
-        }).filter(function (r) { return r.song; });
+          if (r.kind === "shoutout") {
+            return { kind: "shoutout", name: String(r.name || "").slice(0, 40), occasion: String(r.occasion || "").slice(0, 40), note: String(r.note || "").slice(0, 120), timestamp: String(r.timestamp || "") };
+          }
+          return { kind: "request", song: String(r.song || "").slice(0, 120), name: firstName(r.name), timestamp: String(r.timestamp || "") };
+        }).filter(function (r) { return r.kind === "shoutout" ? r.name : r.song; });
         next.sort(function (a, b) { return (Date.parse(b.timestamp) || 0) - (Date.parse(a.timestamp) || 0); });
         var fresh = [];
         if (seen === null) {
