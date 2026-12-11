@@ -264,9 +264,11 @@ h2{font-size:clamp(3rem,7vw,5.2rem)}
 
 /* main hero: Harp Inn stage photo (portrait) behind the hero text, overlay for legibility */
 .hero{background:#0b0908}
-.hero-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
+/* tablet/desktop: whole portrait photo shown (contain) at the right, over a blurred, darkened copy of the same photo */
+.hero-bg{position:absolute;inset:0;z-index:0;overflow:hidden;background:#0b0908 url("img/photos/harp-stage-campfire-hero.jpg") center 20%/cover no-repeat}
+.hero-bg::before{content:"";position:absolute;inset:-60px;background:inherit;filter:blur(34px) brightness(.42) saturate(.9);transform:scale(1.05)}
 .hero-bg picture{display:contents}
-.hero-bg img{position:absolute;inset:0;display:block;width:100%;height:100%!important;aspect-ratio:auto;object-fit:cover;object-position:50% 0%}
+.hero-bg img{position:absolute;top:0;bottom:0;right:0;left:auto;display:block;width:auto;height:100%!important;aspect-ratio:3897/5712;object-fit:contain;object-position:center;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22%);mask-image:linear-gradient(90deg,transparent 0,#000 22%)}
 .hero-bg::after{content:"";position:absolute;inset:0;background:
   linear-gradient(90deg,rgba(11,9,8,.80) 0%,rgba(11,9,8,.58) 38%,rgba(11,9,8,.18) 72%,rgba(11,9,8,.10) 100%),
   linear-gradient(180deg,rgba(11,9,8,.50) 0%,rgba(11,9,8,.12) 40%,rgba(11,9,8,.70) 100%)}
@@ -276,7 +278,8 @@ h2{font-size:clamp(3rem,7vw,5.2rem)}
 @media (max-width:860px){
   /* phones: show the full portrait photo at the top (all faces + campfire prop), text on the dark area below */
   .hero{align-items:flex-end;padding-top:calc(64px + 100vw * 5712 / 3897 - 40px);padding-bottom:56px;min-height:0}
-  .hero-bg img{height:auto!important;top:64px;bottom:auto;aspect-ratio:3897/5712;object-position:center}
+  .hero-bg::before{display:none}
+  .hero-bg img{left:0;width:100%;height:auto!important;top:64px;bottom:auto;aspect-ratio:3897/5712;object-fit:cover;object-position:center;padding:0;-webkit-mask-image:none;mask-image:none}
   .hero-bg::after{background:linear-gradient(180deg,rgba(11,9,8,.45) 0%,rgba(11,9,8,0) 70px,rgba(11,9,8,0) calc(64px + 100vw * 5712 / 3897 - 150px),rgba(11,9,8,.85) calc(64px + 100vw * 5712 / 3897 - 30px),#0b0908 calc(64px + 100vw * 5712 / 3897 + 10px))}
 }
 
@@ -303,3 +306,7 @@ img{height:auto}
 .band-banner.meet-hero img{display:block;width:100%;height:auto;aspect-ratio:839/537;object-fit:cover;object-position:center}
 @media (max-width:700px){.band-banner.meet-hero{border-radius:14px}.band-banner.meet-hero .lb{border-radius:14px}.band-banner.meet-hero img{aspect-ratio:839/537}}
 .hero-copy h1,.hero-copy .lede,.hero-copy .kicker{text-shadow:0 2px 18px rgba(0,0,0,.75),0 0 4px rgba(0,0,0,.6)}
+
+/* Meet the band banner: original 839px file, shown smaller and centered, never upscaled or cropped */
+.band-banner.meet-hero{max-width:800px;margin-left:auto;margin-right:auto}
+.band-banner.meet-hero img{width:100%;height:auto;aspect-ratio:839/537;object-fit:contain;object-position:center}
