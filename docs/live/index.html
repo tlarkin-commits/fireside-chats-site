@@ -101,6 +101,41 @@
 .soon strong{display:block;color:var(--gold);font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:1.6rem;letter-spacing:.04em;margin-bottom:4px}
 #upload-msg{margin-top:12px}
 @media (max-width:560px){.who-grid{grid-template-columns:1fr}}
+/* set list voting */
+.board{margin:0 0 20px;padding:16px 16px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(242,182,70,.12),rgba(232,100,42,.10));border:1px solid rgba(242,182,70,.35)}
+.board-h{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:1.8rem;letter-spacing:.04em;margin:0 0 10px;color:var(--gold)}
+.board-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:b}
+.board-list li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;font-size:.96rem}
+.board-list li::before{counter-increment:b;content:counter(b);font-family:"Bebas Neue",sans-serif;font-size:1.5rem;color:var(--ember2);text-align:center}
+.board-song{min-width:0}
+.board-name{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board-bar{display:block;height:6px;margin-top:4px;border-radius:999px;background:rgba(246,236,226,.10);overflow:hidden}
+.board-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--ember));transition:width .4s}
+.board-votes{font-weight:700;color:var(--gold);font-size:.9rem;white-space:nowrap}
+.board-empty,.board-meta{margin:6px 0 0;color:var(--soft);font-size:.84rem}
+.sl-group{margin-top:16px}
+.sl-group h3{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:1.35rem;letter-spacing:.12em;color:var(--soft);margin:0 0 8px;text-transform:uppercase}
+.sl-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sl-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.sl-item.voted{border-color:rgba(242,182,70,.55);background:linear-gradient(120deg,rgba(232,100,42,.18),var(--panel) 70%)}
+.sl-title{font-weight:600;font-size:.96rem;min-width:0}
+.vote-btn{flex:none;display:inline-flex;align-items:center;gap:6px;min-width:84px;justify-content:center;padding:9px 14px;border-radius:999px;border:1px solid rgba(246,236,226,.26);background:transparent;color:var(--text);font-weight:700;font-size:.84rem;cursor:pointer;transition:background .2s,border-color .2s,transform .15s}
+.vote-btn:active{transform:scale(.96)}
+.vote-btn[aria-pressed="true"]{background:linear-gradient(135deg,var(--gold),var(--ember));border-color:transparent;color:#1a0f0a}
+.vote-btn .cnt{font-weight:700;opacity:.85}
+.vote-btn .cnt:empty{display:none}
+
+/* suggestion box fire */
+.firestage{position:relative;height:230px;margin:18px 0 4px;border-radius:14px;overflow:hidden;background:radial-gradient(120% 80% at 50% 100%,rgba(232,100,42,.16),rgba(15,12,11,.6) 70%);border:1px solid var(--line)}
+.firestage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.slip{position:absolute;left:50%;top:-70px;width:170px;min-height:54px;margin-left:-85px;padding:10px 12px;border-radius:4px;background:#f7ecda;color:#2e1c14;font-family:"Bebas Neue",Impact,sans-serif;font-size:1.35rem;line-height:1.05;letter-spacing:.03em;text-align:center;box-shadow:0 8px 18px -8px rgba(0,0,0,.8);opacity:0;transform:rotate(-4deg);display:flex;align-items:center;justify-content:center;word-break:break-word;z-index:2;
+  -webkit-mask-image:linear-gradient(#000,#000);mask-image:linear-gradient(#000,#000)}
+.slip.drop{animation:slipDrop 1.1s cubic-bezier(.3,.6,.4,1) forwards}
+.slip.burn{animation:slipBurn 1.6s ease-in forwards}
+.slip.fade{animation:slipFade 1.2s ease forwards}
+@keyframes slipDrop{0%{top:-70px;opacity:0;transform:rotate(-8deg) translateX(-10px)}30%{opacity:1}70%{transform:rotate(5deg) translateX(8px)}100%{top:112px;opacity:1;transform:rotate(-2deg)}}
+@keyframes slipBurn{0%{top:112px;opacity:1;filter:none;transform:rotate(-2deg) scale(1)}35%{filter:sepia(.6) brightness(.8)}70%{top:128px;opacity:.9;filter:sepia(1) brightness(.35) contrast(1.4);transform:rotate(-3deg) scale(.92,.8)}100%{top:150px;opacity:0;filter:brightness(0);transform:rotate(-4deg) scale(.7,.3)}}
+@keyframes slipFade{0%{top:90px;opacity:1}100%{top:110px;opacity:0}}
 [hidden]{display:none!important}
 @media (max-width:560px){
   .reward-grid{grid-template-columns:1fr;gap:26px}
@@ -119,7 +154,7 @@
       <h1>You found<span>the good stuff.</span></h1>
       <p class="intro">Join the crew and your loot shows up right here. Then request a song, send us your clips, and follow along for the next one.</p>
       <nav class="jump" aria-label="On this page">
-        <a href="#join">Join</a><a href="#request">Request</a><a href="#footage">Clips</a><a href="#follow">Follow</a><a href="#shows">Shows</a>
+        <a href="#join">Join</a><a href="#setlist">Set list</a><a href="#request">Request</a><a href="#footage">Clips</a><a href="#follow">Follow</a><a href="#shows">Shows</a>
       </nav>
     </div>
 
@@ -173,11 +208,28 @@
       </div>
     </section>
 
+    <!-- Tonight's set list + voting -->
+    <section class="card" id="setlist" aria-labelledby="setlist-h">
+      <span class="num">Crowd control</span>
+      <h2 id="setlist-h">Tonight's set list</h2>
+      <p class="blurb">Vote for what we play next. We might even listen. One vote per song, and yes, you can change your mind.</p>
+
+      <div class="board" id="leaderboard" hidden>
+        <h3 class="board-h">Crowd favorites tonight</h3>
+        <ol class="board-list" id="board-list"></ol>
+        <p class="board-empty" id="board-empty" hidden>No votes yet. Be the first to boss us around.</p>
+        <p class="board-meta" id="board-meta"></p>
+      </div>
+
+      <div id="setlist-groups"></div>
+      <p class="msg" id="vote-msg" role="status" aria-live="polite"></p>
+    </section>
+
     <!-- 2. Request a song -->
     <section class="card" id="request" aria-labelledby="request-h">
-      <span class="num">Step 2</span>
+      <span class="num">Suggestion box</span>
       <h2 id="request-h">Request a song</h2>
-      <p class="blurb">Pick one from our list or type in whatever you're dying to hear. Cashing in your voucher? Tell the band in person too.</p>
+      <p class="blurb">Pick one from our list or type in whatever you're dying to hear, then feed it to the fire. Cashing in your voucher? Tell the band in person too.</p>
       <form id="request-form" novalidate>
         <div class="field">
           <label for="song-pick">From our list</label>
@@ -188,9 +240,13 @@
           <input id="song-other" name="song-other" type="text" maxlength="120" placeholder="Something else entirely">
         </div>
         <div class="hp" aria-hidden="true"><label for="request-website">Website</label><input id="request-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-        <button class="btn btn-primary" type="submit">Send my request</button>
-        <p class="msg" id="request-msg" role="status" aria-live="polite"></p>
+        <button class="btn btn-primary" type="submit">Feed it to the fire</button>
       </form>
+      <div class="firestage" id="firestage" aria-hidden="true">
+        <div class="slip" id="slip"><span id="slip-text"></span></div>
+        <canvas id="fire-canvas" width="360" height="230"></canvas>
+      </div>
+        <p class="msg" id="request-msg" role="status" aria-live="polite"></p>
       <p class="fineprint">Fine print: No guarantee we will listen to you, or even hear you, since you probably did this while we're playing music and potentially several beers deep.</p>
     </section>
 
@@ -239,8 +295,12 @@
   </div>
 </main>
 
+<script>window.FC_UPLOAD_ENDPOINT = "https://script.google.com/macros/s/AKfycbw6AMK3B83v71-Tm1PTsu7wUVkOd9XBDLQPM3J8cczeMX-7WF2hWsb57YL_5fBe7O5C/exec";</script>
 <script src="/gigs.js" defer></script>
 <script src="/clips/songs.js" defer></script>
+<script src="/clips/tonight.js" defer></script>
+<script src="/clips/vote.js" defer></script>
+<script src="/clips/fire.js" defer></script>
 <script src="/clips/hub.js" defer></script>
 </body>
 </html>

@@ -14,7 +14,7 @@
   };
   // Apps Script web app /exec URL (uploads + signup follow-up email).
   // Leave as the placeholder until the script is deployed; uploads then show "opening soon".
-  window.FC_UPLOAD_ENDPOINT = "https://script.google.com/macros/s/AKfycbw6AMK3B83v71-Tm1PTsu7wUVkOd9XBDLQPM3J8cczeMX-7WF2hWsb57YL_5fBe7O5C/exec"; // Apps Script web app (fan uploads + signup follow-up)
+  // UPLOAD_ENDPOINT is set in index.html (window.FC_UPLOAD_ENDPOINT) so every script sees it.
 
   var LS_FAN = "fc_fan";          // {email, name} once joined
   var LS_UNLOCK = "fc_loot_unlocked";
@@ -152,9 +152,11 @@
     }
     var f = fan();
     send("request", { song: song, email: f.email || "", name: f.name || "" });
-    reqMsg.className = "msg ok";
-    reqMsg.textContent = "Request sent: " + song + ". We'll see what we can do.";
+    reqMsg.className = "msg";
+    reqMsg.textContent = "";
     pick.value = ""; other.value = "";
+    if (window.FC_burnRequest) window.FC_burnRequest(song, reqMsg);
+    else { reqMsg.className = "msg ok"; reqMsg.textContent = "Request sent: " + song + ". We'll see what we can do."; }
   });
 
   // ---- 5. Next shows (from the site's gig list) ----
