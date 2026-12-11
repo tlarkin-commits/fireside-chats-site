@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Band HQ</title>
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0908">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Bebas Neue";src:url("/fonts/BebasNeue-normal-400.woff2") format("woff2");font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b0908;color:#f6ece2;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:14px 14px 80px;max-width:760px;margin:0 auto}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+h1{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:clamp(2.2rem,9vw,3.4rem);letter-spacing:.04em;margin:0;line-height:1}
+h1 span{color:#f2b646}
+.status{color:#bfae9f;font-size:.9rem;text-align:right}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+button.pill{font:inherit;font-weight:700;font-size:.95rem;color:#f6ece2;background:#1e1714;border:1px solid rgba(246,236,226,.25);border-radius:999px;padding:11px 16px;cursor:pointer}
+button.pill[aria-pressed="true"]{background:linear-gradient(135deg,#f2b646,#e8642a);color:#1a0f0a;border-color:transparent}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px;margin-bottom:16px}
+.tot{background:#1a1411;border:1px solid rgba(255,236,214,.10);border-radius:12px;padding:10px 6px;text-align:center}
+.tot b{display:block;font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:2rem;line-height:1;color:#f2b646}
+.tot span{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#bfae9f}
+section{margin:0 0 20px}
+h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:1.9rem;letter-spacing:.04em;margin:0 0 8px;color:#f6ece2;display:flex;align-items:baseline;gap:10px}
+h2 small{font-family:Inter,sans-serif;font-size:.8rem;color:#bfae9f;letter-spacing:.05em}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li.row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:12px 14px;border-radius:12px;background:#1a1411;border:1px solid rgba(255,236,214,.10)}
+li.row .big{font-family:"Bebas Neue",Impact,sans-serif;font-size:1.9rem;line-height:1.05;letter-spacing:.02em;word-break:break-word}
+li.row .age{color:#bfae9f;font-size:.95rem;white-space:nowrap}
+li.row .sub{grid-column:1/-1;color:#d9c9b8;font-size:1.05rem}
+li.row .tag{grid-column:1/-1;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:#f2b646}
+li.row.shout{border:2px solid #f2b646;background:linear-gradient(135deg,#2a1d0c,#1a1411)}
+li.row.new{animation:flash 6s ease-out 1}
+@keyframes flash{0%{background:#e8642a;box-shadow:0 0 0 4px rgba(255,138,61,.5)}30%{background:#7a3416}100%{background:#1a1411}}
+a.open{display:inline-block;background:linear-gradient(135deg,#ff8a3d,#e8642a);color:#fff;text-decoration:none;font-weight:800;padding:9px 16px;border-radius:999px;font-size:.95rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#1a1411;border:1px solid rgba(255,236,214,.14);border-radius:999px;padding:8px 14px;font-weight:700;font-size:1.05rem}
+.chip i{font-style:normal;color:#8d7d70;font-weight:500;font-size:.8rem;margin-left:6px}
+.bar{height:8px;border-radius:999px;background:rgba(246,236,226,.10);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#f2b646,#e8642a)}
+.empty{color:#8d7d70;border:1px dashed rgba(242,182,70,.3);border-radius:12px;padding:14px;text-align:center}
+.note{padding:14px;border-radius:12px;border:1px dashed rgba(255,143,122,.5);color:#ff8f7a;text-align:center;margin-bottom:14px}
+.big-btn{display:block;width:100%;margin:12px 0 0;font:inherit;font-weight:800;font-size:1.2rem;padding:18px;border-radius:999px;border:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,#ff8a3d,#e8642a);box-shadow:0 14px 30px -12px rgba(232,100,42,.8)}
+.keyform{display:grid;gap:10px;margin:30px 0}
+.keyform input{font:inherit;font-size:16px;color:#f6ece2;background:#1a1411;border:1px solid rgba(246,236,226,.25);border-radius:12px;padding:15px}
+[hidden]{display:none!important}
+/* raffle reveal */
+#reveal{position:fixed;inset:0;z-index:50;background:radial-gradient(800px 600px at 50% 40%,#3a1a0b,#0b0908 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px}
+#reveal .kick{letter-spacing:.3em;text-transform:uppercase;color:#f2b646;font-weight:800;font-size:.9rem}
+#reveal .name{font-family:"Bebas Neue",Impact,sans-serif;font-size:clamp(3.4rem,17vw,8rem);line-height:1;letter-spacing:.03em;word-break:break-word;color:#f6ece2;min-height:1.1em}
+#reveal.done .name{color:#f2b646;animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
+#reveal .sub{color:#bfae9f;font-size:1.1rem;min-height:1.4em}
+#reveal .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+@keyframes pop{0%{transform:scale(.6);opacity:.2}100%{transform:scale(1);opacity:1}}
+.conf{position:absolute;top:-20px;width:10px;height:16px;opacity:.95;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Band <span>HQ</span></h1>
+  <div class="status"><b id="show-name"></b><br><span id="updated">Loading...</span></div>
+</header>
+
+<form class="keyform" id="keyform" hidden>
+  <label for="keyin">Paste the band key</label>
+  <input id="keyin" type="password" autocomplete="off" autocapitalize="none" spellcheck="false">
+  <button class="big-btn" type="submit">Open</button>
+</form>
+
+<div id="main" hidden>
+  <div class="controls">
+    <button class="pill" id="sound-btn" type="button" aria-pressed="false">Turn on chime</button>
+    <button class="pill" id="wake-btn" type="button" aria-pressed="false">Keep screen awake</button>
+    <button class="pill" id="refresh-btn" type="button">Refresh now</button>
+  </div>
+  <p class="note" id="note" hidden></p>
+
+  <div class="totals" id="totals"></div>
+
+  <section id="s-shout"><h2>Shout-outs to give <small id="c-shout"></small></h2><ul id="l-shout"></ul></section>
+  <section id="s-req"><h2>Requests <small id="c-req"></small></h2><ul id="l-req"></ul></section>
+  <section id="s-names"><h2>Names to thank <small id="c-names"></small></h2>
+    <div class="chips" id="l-names"></div>
+    <button class="big-btn" id="raffle-btn" type="button">Pick a raffle winner</button>
+  </section>
+  <section id="s-clips"><h2>Clips to post and tag <small id="c-clips"></small></h2><ul id="l-clips"></ul></section>
+  <section id="s-crew"><h2>Guest photographers <small id="c-crew"></small></h2><ul id="l-crew"></ul></section>
+  <section id="s-fav"><h2>Crowd favorites <small id="c-fav"></small></h2><ul id="l-fav"></ul></section>
+</div>
+
+<div id="reveal" hidden role="dialog" aria-modal="true" aria-label="Raffle winner">
+  <div class="kick" id="rv-kick">Personal serenade raffle</div>
+  <div class="name" id="rv-name"></div>
+  <div class="sub" id="rv-sub"></div>
+  <div class="acts">
+    <button class="pill" id="rv-again" type="button" hidden>Draw again</button>
+    <button class="pill" id="rv-close" type="button">Close</button>
+  </div>
+</div>
+
+<script>window.FC_UPLOAD_ENDPOINT = "https://script.google.com/macros/s/AKfycbw6AMK3B83v71-Tm1PTsu7wUVkOd9XBDLQPM3J8cczeMX-7WF2hWsb57YL_5fBe7O5C/exec";</script>
+<script>
+(function () {
+  "use strict";
+  var EP = window.FC_UPLOAD_ENDPOINT;
+  var qs = new URLSearchParams(location.search);
+  var SHOW = String(qs.get("show") || "").trim().slice(0, 80).replace(/[^A-Za-z0-9._\- ]/g, "") || "shamrock-2026-12-12";
+  var KEY = "";
+  try { KEY = new URLSearchParams(location.hash.replace(/^#/, "")).get("k") || ""; } catch (e) {}
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function ago(ts) {
+    var t = Date.parse(ts); if (isNaN(t)) return "";
+    var m = Math.floor((Date.now() - t) / 60000);
+    if (m < 1) return "just now";
+    if (m < 60) return m + " min ago";
+    var h = Math.floor(m / 60);
+    return h + (h === 1 ? " hr ago" : " hrs ago");
+  }
+  function clock(ts) {
+    var d = new Date(ts); if (isNaN(d)) return "";
+    return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
+
+  $("show-name").textContent = SHOW;
+  var data = null, seen = null, highlight = {}, timer = null;
+  var soundOn = false, audioCtx = null, wakeLock = null, wantWake = false;
+
+  function showKeyForm(msg) {
+    $("main").hidden = true; $("keyform").hidden = false;
+    if (msg) { $("updated").textContent = msg; }
+  }
+  $("keyform").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = $("keyin").value.trim();
+    if (!v) return;
+    KEY = v;
+    $("keyin").value = "";
+    try { history.replaceState(null, "", location.pathname + location.search + "#k=" + encodeURIComponent(KEY)); } catch (err) {}
+    $("keyform").hidden = true;
+    start();
+  });
+
+  function note(msg) { $("note").hidden = !msg; $("note").textContent = msg || ""; }
+
+  function load() {
+    if (!KEY) { showKeyForm("Key needed"); return Promise.resolve(); }
+    var url = EP + "?action=admin&show=" + encodeURIComponent(SHOW) + "&key=" + encodeURIComponent(KEY) + "&_=" + Date.now();
+    return fetch(url, { method: "GET", cache: "no-store", referrerPolicy: "no-referrer", credentials: "omit" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (res) {
+        if (!res) { $("main").hidden = false; note("Couldn't reach the backend. Retrying."); return; }
+        if (!res.ok) {
+          if (res.error === "Nope.") { clearInterval(timer); timer = null; KEY = ""; showKeyForm("That key didn't work"); return; }
+          $("main").hidden = false; note("The backend answered with a problem. It may need its latest version deployed."); return;
+        }
+        note("");
+        $("main").hidden = false;
+        var fresh = [];
+        var keys = [];
+        (res.requests || []).forEach(function (r) { keys.push("r|" + r.timestamp + "|" + r.song + "|" + r.name); });
+        (res.shoutouts || []).forEach(function (r) { keys.push("s|" + r.timestamp + "|" + r.name + "|" + r.occasion); });
+        if (seen === null) { seen = {}; keys.forEach(function (k) { seen[k] = true; }); }
+        else keys.forEach(function (k) { if (!seen[k]) { seen[k] = true; fresh.push(k); highlight[k] = Date.now(); } });
+        data = res;
+        if (fresh.length) { chime(); try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {} }
+        render();
+        $("updated").textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+      })
+      .catch(function () { $("main").hidden = false; note("Couldn't reach the backend. Retrying in 15 seconds."); });
+  }
+
+  function isNew(k) { return highlight[k] && Date.now() - highlight[k] < 20000 ? " new" : ""; }
+  function empty(t) { return '<li class="empty">' + esc(t) + '</li>'; }
+
+  function render() {
+    if (!data) return;
+    var t = data.totals || {};
+    var tiles = [["scans", "Scans"], ["signups", "Signups"], ["requests", "Requests"], ["shoutouts", "Shout-outs"], ["photographers", "Crew"], ["clips", "Clips"], ["votes", "Votes"]];
+    $("totals").innerHTML = tiles.map(function (x) { return '<div class="tot"><b>' + esc(t[x[0]] || 0) + '</b><span>' + x[1] + '</span></div>'; }).join("");
+
+    var sh = data.shoutouts || [];
+    $("c-shout").textContent = sh.length ? sh.length + " total" : "";
+    $("l-shout").innerHTML = sh.length ? sh.map(function (r) {
+      return '<li class="row shout' + isNew("s|" + r.timestamp + "|" + r.name + "|" + r.occasion) + '"><div class="tag">' + esc(r.occasion) + '</div><div class="big">' + esc(r.name) + '</div><div class="age">' + esc(ago(r.timestamp)) + '</div>' + (r.note ? '<div class="sub">' + esc(r.note) + '</div>' : '') + '</li>';
+    }).join("") : empty("No shout-outs yet.");
+
+    var rq = data.requests || [];
+    $("c-req").textContent = rq.length ? rq.length + " total" : "";
+    $("l-req").innerHTML = rq.length ? rq.slice(0, 40).map(function (r) {
+      return '<li class="row' + isNew("r|" + r.timestamp + "|" + r.song + "|" + r.name) + '"><div class="big">' + esc(r.song) + '</div><div class="age">' + esc(ago(r.timestamp)) + '</div>' + (r.name ? '<div class="sub">from ' + esc(r.name) + '</div>' : '') + '</li>';
+    }).join("") : empty("No requests yet.");
+
+    var sg = data.signups || [];
+    $("c-names").textContent = sg.length ? sg.length + " raffle entries" : "";
+    $("l-names").innerHTML = sg.length ? sg.slice(0, 60).map(function (r) {
+      return '<span class="chip">' + esc(r.name || "Mystery guest") + '<i>' + esc(clock(r.timestamp)) + '</i></span>';
+    }).join("") : '<div class="empty" style="width:100%">No signups yet.</div>';
+    $("raffle-btn").disabled = !sg.length;
+    $("raffle-btn").style.opacity = sg.length ? "1" : ".5";
+
+    var cl = data.clips || [];
+    $("c-clips").textContent = cl.length ? cl.length + " files" : "";
+    $("l-clips").innerHTML = cl.length ? cl.slice(0, 40).map(function (c) {
+      var link = /^https:\/\/(drive|docs)\.google\.com\//.test(c.url) ? c.url : "";
+      return '<li class="row"><div class="big">' + esc(c.who || "Unknown (check the file)") + '</div><div class="age">' + esc(ago(c.timestamp)) + '</div>' +
+        (link ? '<div class="sub"><a class="open" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">Open in Drive</a></div>' : '') + '</li>';
+    }).join("") : empty("No clips yet.");
+
+    var cr = data.photographers || [];
+    $("c-crew").textContent = cr.length ? cr.length + " on the crew" : "";
+    $("l-crew").innerHTML = cr.length ? cr.map(function (g) {
+      return '<li class="row"><div class="big">@' + esc(g.handle) + '</div><div class="age">' + esc(g.uploads || 0) + (g.uploads === 1 ? " upload" : " uploads") + '</div><div class="sub">signed up ' + esc(clock(g.timestamp)) + '</div></li>';
+    }).join("") : empty("Nobody has signed up as crew yet.");
+
+    var tl = data.tally || [];
+    var max = tl.length ? tl[0].votes : 1;
+    $("c-fav").textContent = tl.length ? (t.votes || 0) + " votes" : "";
+    $("l-fav").innerHTML = tl.length ? tl.slice(0, 10).map(function (r) {
+      return '<li class="row"><div class="big" style="font-size:1.5rem">' + esc(r.song) + '</div><div class="age">' + esc(r.votes) + '</div><div class="bar" style="grid-column:1/-1"><i style="width:' + Math.round((r.votes / max) * 100) + '%"></i></div></li>';
+    }).join("") : empty("No votes yet.");
+  }
+
+  // ---- chime ----
+  function chime() {
+    if (!soundOn || !audioCtx) return;
+    try {
+      var t0 = audioCtx.currentTime;
+      [[880, 0], [1318.5, 0.18]].forEach(function (n) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = n[0];
+        g.gain.setValueAtTime(0.0001, t0 + n[1]);
+        g.gain.exponentialRampToValueAtTime(0.25, t0 + n[1] + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + 0.9);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t0 + n[1]); o.stop(t0 + n[1] + 1);
+      });
+    } catch (e) {}
+  }
+  $("sound-btn").addEventListener("click", function () {
+    soundOn = !soundOn;
+    if (soundOn) { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); chime(); } catch (e) {} }
+    this.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    this.textContent = soundOn ? "Chime on" : "Turn on chime";
+  });
+
+  // ---- keep awake ----
+  function requestWake() {
+    if (!("wakeLock" in navigator)) { $("wake-btn").textContent = "Keep awake not supported"; return; }
+    navigator.wakeLock.request("screen").then(function (wl) {
+      wakeLock = wl; $("wake-btn").setAttribute("aria-pressed", "true"); $("wake-btn").textContent = "Screen stays awake";
+      wl.addEventListener("release", function () { wakeLock = null; if (!wantWake) { $("wake-btn").setAttribute("aria-pressed", "false"); $("wake-btn").textContent = "Keep screen awake"; } });
+    }).catch(function () { $("wake-btn").textContent = "Couldn't keep awake, tap again"; });
+  }
+  $("wake-btn").addEventListener("click", function () {
+    wantWake = !wantWake;
+    if (wantWake) requestWake(); else if (wakeLock) wakeLock.release();
+    else { this.setAttribute("aria-pressed", "false"); this.textContent = "Keep screen awake"; }
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") { if (wantWake && !wakeLock) requestWake(); if (KEY) load(); }
+  });
+  $("refresh-btn").addEventListener("click", load);
+
+  // ---- raffle ----
+  var won = {};
+  function rnd(n) {
+    var a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n;
+    do { crypto.getRandomValues(a); } while (a[0] >= lim);
+    return a[0] % n;
+  }
+  function confetti() {
+    var rv = $("reveal"), cols = ["#f2b646", "#ff8a3d", "#e8642a", "#f6ece2", "#7fd69b"];
+    for (var i = 0; i < 60; i++) {
+      var d = document.createElement("i"); d.className = "conf";
+      d.style.left = rnd(100) + "%"; d.style.background = cols[rnd(cols.length)];
+      d.style.animationDuration = (2 + rnd(30) / 10) + "s"; d.style.animationDelay = (rnd(10) / 10) + "s";
+      rv.appendChild(d); setTimeout(function (el) { return function () { el.remove(); }; }(d), 6000);
+    }
+  }
+  var spinning = false;
+  function draw() {
+    var pool = (data && data.signups || []).map(function (s, i) { return { i: i, name: s.name || "Mystery guest", at: s.timestamp }; });
+    var avail = pool.filter(function (p) { return !won[p.i]; });
+    if (!avail.length) { if (!pool.length) return; won = {}; avail = pool; }
+    if (spinning) return;
+    spinning = true;
+    var winner = avail[rnd(avail.length)];
+    var rv = $("reveal"); rv.hidden = false; rv.classList.remove("done");
+    $("rv-kick").textContent = "Drumroll...";
+    $("rv-sub").textContent = pool.length + " entries in the hat";
+    $("rv-again").hidden = true;
+    var steps = 0, total = 28;
+    (function tick() {
+      if (steps < total) {
+        $("rv-name").textContent = pool[rnd(pool.length)].name;
+        steps++;
+        setTimeout(tick, 60 + steps * steps * 0.45);
+      } else {
+        won[winner.i] = true;
+        $("rv-kick").textContent = "Personal serenade goes to";
+        $("rv-name").textContent = winner.name;
+        $("rv-sub").textContent = "Signed up around " + clock(winner.at) + (data.signups.filter(function (s) { return (s.name || "Mystery guest") === winner.name; }).length > 1 ? ". Heads up: more than one " + winner.name + " entered, so ask for the email." : ".");
+        rv.classList.add("done"); confetti();
+        $("rv-again").hidden = false;
+        spinning = false;
+      }
+    })();
+  }
+  $("raffle-btn").addEventListener("click", draw);
+  $("rv-again").addEventListener("click", draw);
+  $("rv-close").addEventListener("click", function () { $("reveal").hidden = true; spinning = false; });
+
+  function start() {
+    load();
+    if (!timer) timer = setInterval(function () { if (!document.hidden && KEY) load(); }, 15000);
+  }
+  setInterval(function () { if (data) render(); }, 30000);
+  wantWake = true; requestWake();
+  if (KEY) start(); else showKeyForm("Key needed");
+})();
+</script>
+</body>
+</html>
