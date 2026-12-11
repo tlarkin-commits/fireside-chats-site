@@ -310,3 +310,25 @@ img{height:auto}
 /* Meet the band banner: original 839px file, shown smaller and centered, never upscaled or cropped */
 .band-banner.meet-hero{max-width:800px;margin-left:auto;margin-right:auto}
 .band-banner.meet-hero img{width:100%;height:auto;aspect-ratio:839/537;object-fit:contain;object-position:center}
+
+/* Gallery layout tidy-up: full rows only, no gaps at 1280 or 390. Fixed tile ratios, object-fit cover, never stretched. */
+.photo-grid{container-type:inline-size}
+.pg.sq img,.pg.sq.half img{aspect-ratio:1/1}
+.pg.half{grid-column:span 3}
+.pg.half img{aspect-ratio:4/3}
+.pg.full{grid-column:span 6}
+.pg.full img{aspect-ratio:2/1}
+.pg.sq.full img{aspect-ratio:2/1}
+/* wide tile beside a tall tile: height equals the tall tile's height at every desktop width */
+.pg.wide.match-tall img{aspect-ratio:auto;height:calc((100cqw - 36px) * 4 / 9)!important;object-fit:cover}
+.pg img[src*="jack-tom-moonstone-cove"]{object-position:center 35%}
+.pg img[src*="kitchen-selfie-robe"]{object-position:center 40%}
+@media (max-width:860px){
+  .pg.tall,.pg.wide,.pg.full,.pg.half{grid-column:span 2}
+  .pg.sq,.pg.sq.full{grid-column:span 1}
+  .pg:not(.tall):not(.wide):not(.full):not(.half):not(.sq){grid-column:span 2}
+  .pg.sq.full img{aspect-ratio:1/1}
+  .pg.wide.match-tall img{aspect-ratio:16/10;height:auto!important}
+  .pg.full img{aspect-ratio:4/3}
+  .pg.half img{aspect-ratio:4/3}
+}
