@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fireside Chats · Live Cover Band · Newport Beach, CA</title>
+<meta name="description" content="Fireside Chats is a five-piece cover band from Newport Beach, CA playing decades of bangers. See upcoming shows and join the email list.">
+<meta property="og:title" content="Fireside Chats · Newport Beach Cover Band">
+<meta property="og:description" content="Decades of bangers, warm vibes, zero judgment. Next show: The Shamrock, Sat Dec 12.">
+<meta property="og:image" content="img/hero.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1b1020">
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav" id="top">
+  <a class="brand" href="#top"><img src="img/logo.png" alt="" width="28" height="36"><span>Fireside Chats</span></a>
+  <nav>
+    <a href="#shows">Shows</a>
+    <a href="#band">The Band</a>
+    <a href="#art">Art</a>
+    <a href="#join" class="pill">Join the list</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-bg" style="background-image:url('img/hero.jpg')"></div>
+  <div class="hero-inner">
+    <img class="hero-logo" src="img/logo.png" alt="Fireside Chats campfire logo" width="88" height="113">
+    <p class="eyebrow">Newport Beach, California</p>
+    <h1>Fireside Chats</h1>
+    <p class="tagline">Decades of bangers, warm vibes, zero judgment.<br>Five friends, one campfire, and the songs you forgot you knew every word to.</p>
+    <div id="next-show" class="next-show" aria-live="polite"></div>
+    <div class="cta-row">
+      <a class="btn primary" href="#join">Get show alerts</a>
+      <a class="btn ghost" href="https://www.instagram.com/firesidechatsband/" target="_blank" rel="noopener">Follow on Instagram</a>
+    </div>
+  </div>
+</section>
+
+<section id="shows" class="section">
+  <div class="wrap">
+    <p class="eyebrow dark">Gigs</p>
+    <h2>Upcoming shows</h2>
+    <div id="upcoming" class="gig-list"></div>
+    <h2 class="past-h">Past shows</h2>
+    <p class="muted">Where the campfire has been lit before. Dates marked "approx." come from old emails without an exact date.</p>
+    <div id="past" class="gig-list past"></div>
+    <noscript><p>Turn on JavaScript to see the show list, or follow us on Instagram for dates.</p></noscript>
+  </div>
+</section>
+
+<section id="band" class="section warm">
+  <div class="wrap">
+    <p class="eyebrow dark">Meet the band</p>
+    <h2>Five spirit animals, one stage</h2>
+    <p class="muted center">Portraits by our own Oscar Constandse.</p>
+    <div class="band-grid">
+      <figure class="member"><img src="img/tommy.jpg" alt="Tommy as a puma playing guitar" loading="lazy"><figcaption><strong>Tommy Larkin</strong><span>Guitar</span><em>Spirit animal: Puma</em></figcaption></figure>
+      <figure class="member"><img src="img/oscar.jpg" alt="Oscar as a sloth playing bass" loading="lazy"><figcaption><strong>Oscar Constandse</strong><span>Bass</span><em>Spirit animal: Sloth</em></figcaption></figure>
+      <figure class="member"><img src="img/brett.jpg" alt="Brett as an orangutan with instruments" loading="lazy"><figcaption><strong>Brett Baker</strong><em>Spirit animal: Orangutan</em></figcaption></figure>
+      <figure class="member"><img src="img/shaun.jpg" alt="Shaun as a wolf playing drums" loading="lazy"><figcaption><strong>Shaun Lopez</strong><span>Drums</span><em>Spirit animal: Wolf</em></figcaption></figure>
+      <figure class="member"><img src="img/jack.jpg" alt="Jack as a bear playing guitar" loading="lazy"><figcaption><strong>Jack Hogan</strong><em>Spirit animal: Bear</em></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="art" class="section dark-sec">
+  <div class="wrap">
+    <p class="eyebrow">Around the campfire</p>
+    <h2>The gallery</h2>
+    <div class="gallery">
+      <img src="img/group.jpg" alt="The whole band as spirit animals around a campfire" loading="lazy">
+      <img src="img/sunsetjam.jpg" alt="Sunset jam on the beach" loading="lazy">
+      <img src="img/stainedglass.jpg" alt="Fireside Chats in stained glass" loading="lazy">
+      <img src="img/sketch.jpg" alt="Pen sketch of the band playing a pub" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section id="join" class="section join">
+  <div class="wrap narrow">
+    <p class="eyebrow dark">Join the list</p>
+    <h2>Never miss a fireside</h2>
+    <p class="muted center">One email before each show. No spam, just dates, venues and the occasional puppet show rumor.</p>
+    <form id="signup" class="signup" novalidate>
+      <label>Name<input type="text" name="name" autocomplete="name" required maxlength="120" placeholder="Your name"></label>
+      <label>Email<input type="email" name="email" autocomplete="email" required maxlength="200" placeholder="you@example.com"></label>
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit" class="btn primary">Count me in</button>
+      <p id="signup-msg" class="form-msg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<footer class="footer">
+  <img src="img/logo.png" alt="" width="34" height="44">
+  <p><strong>Fireside Chats</strong> · Newport Beach, CA</p>
+  <p><a href="https://www.instagram.com/firesidechatsband/" target="_blank" rel="noopener">Instagram @firesidechatsband</a> · Booking: <a href="mailto:firesidechats5@gmail.com">firesidechats5@gmail.com</a></p>
+  <p class="tiny">Do not pour drinks on the campfire. It is hot, and kinda sexy.</p>
+</footer>
+
+<script src="gigs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
