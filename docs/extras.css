@@ -67,3 +67,8 @@
 .follow .follow-line{margin:22px auto 0;color:var(--soft);font-size:.9rem}
 .contact h2{text-wrap:balance}
 @media (max-width:520px){.follow .cta-row .btn{width:100%;max-width:340px}}
+/* accessibility: contrast + link affordance */
+.links .nav-cta,.nav .links a.nav-cta{background:#c4470f}
+.links .nav-cta:hover{background:#d9541a}
+.intro a,.footer p:not(.f-follow) a,.fine a{text-decoration:underline;text-underline-offset:3px}
+.intro a{color:var(--ember2)}
