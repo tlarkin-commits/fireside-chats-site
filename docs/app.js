@@ -64,25 +64,94 @@
   lb.addEventListener("click",function(e){if(e.target===lb)close();});
   document.addEventListener("keydown",function(e){if(lb.hidden)return;if(e.key==="Escape")close();if(e.key==="ArrowLeft")show(idx-1);if(e.key==="ArrowRight")show(idx+1);});
 
-  // signup
-  var form=document.getElementById("signup"), msg=document.getElementById("signup-msg");
-  form.addEventListener("submit",function(e){
-    e.preventDefault();
-    var name=form.name.value.trim(), email=form.email.value.trim();
-    msg.className="form-msg"; msg.textContent="";
-    if(!name){msg.className="form-msg err";msg.textContent="Add your name so we know who's coming.";return;}
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.className="form-msg err";msg.textContent="That email doesn't look right. Mind checking it?";return;}
-    if(form._honey.value){msg.className="form-msg ok";msg.textContent="You're on the list.";form.reset();return;}
-    var btn=form.querySelector("button"); btn.disabled=true; btn.textContent="Adding you…";
-    var done=false;
-    function ok(){if(done)return;done=true;msg.className="form-msg ok";msg.textContent="You're on the list, "+name.split(" ")[0]+". See you by the fire.";form.reset();btn.disabled=false;btn.textContent="Count me in";}
-    function fail(){if(done)return;done=true;msg.className="form-msg err";msg.innerHTML='That didn\'t go through. Email <a href="mailto:firesidechats5@gmail.com?subject=Add%20me%20to%20the%20list">firesidechats5@gmail.com</a> and we\'ll add you.';btn.disabled=false;btn.textContent="Count me in";}
-    // The form service can be slow to reply. The request keeps going (keepalive), so thank the visitor after 5 seconds.
-    var timer=setTimeout(ok,5000);
-    fetch(FORM_ENDPOINT,{method:"POST",keepalive:true,headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body:JSON.stringify({name:name,email:email,source:"firesidechats website",_subject:"New email list signup: "+name,_template:"table",_captcha:"false"})})
-    .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});})
-    .then(function(res){clearTimeout(timer);if(res.ok&&String(res.j.success)!=="false")ok();else fail();})
-    .catch(function(){clearTimeout(timer);fail();});
+  // forms (email list + contact): both post to FormSubmit, which emails the band inbox
+  var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function wireForm(form,msg,cfg){
+    var btn=form.querySelector("button[type=submit]"), label=btn.textContent;
+    form.addEventListener("submit",function(e){
+      e.preventDefault();
+      msg.className="form-msg"; msg.textContent="";
+      var f=function(n){return form.elements[n]?form.elements[n].value.trim():"";};
+      var name=f("name"), email=f("email"), err=cfg.check(f);
+      if(err){msg.className="form-msg err";msg.textContent=err;return;}
+      if(form.elements._honey.value){cfg.done(form,msg,name,true);return;}
+      btn.disabled=true; btn.textContent=cfg.busy;
+      var done=false;
+      function ok(){if(done)return;done=true;btn.disabled=false;btn.textContent=label;cfg.done(form,msg,name,false);}
+      function fail(){if(done)return;done=true;msg.className="form-msg err";msg.innerHTML=cfg.failHtml;btn.disabled=false;btn.textContent=label;}
+      // The form service can be slow to reply. The request keeps going (keepalive), so thank the visitor after 5 seconds.
+      var timer=setTimeout(ok,5000);
+      fetch(FORM_ENDPOINT,{method:"POST",keepalive:true,headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(cfg.payload(f))})
+      .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});})
+      .then(function(res){clearTimeout(timer);if(res.ok&&String(res.j.success)!=="false")ok();else fail();})
+      .catch(function(){clearTimeout(timer);fail();});
+    });
+  }
+  var nameErr="Add your name so we know who's writing.", emailErr="That email doesn't look right. Mind checking it?";
+  wireForm(document.getElementById("signup"),document.getElementById("signup-msg"),{
+    busy:"Adding you…",
+    check:function(f){if(!f("name"))return "Add your name so we know who's coming.";if(!EMAIL_RE.test(f("email")))return emailErr;return "";},
+    payload:function(f){return {name:f("name"),email:f("email"),source:"firesidechats website",_subject:"New email list signup: "+f("name"),_template:"table",_captcha:"false"};},
+    done:function(form,msg,name){msg.className="form-msg ok";msg.textContent="You're on the list, "+name.split(" ")[0]+". See you by the fire.";form.reset();},
+    failHtml:'That didn\'t go through. Email <a href="mailto:firesidechats5@gmail.com?subject=Add%20me%20to%20the%20list">firesidechats5@gmail.com</a> and we\'ll add you.'
   });
+  var cf=document.getElementById("contact-form");
+  if(cf){
+    var cd=cf.elements.gig_date;
+    if(cd){var t0=today();cd.min=t0.getFullYear()+"-"+("0"+(t0.getMonth()+1)).slice(-2)+"-"+("0"+t0.getDate()).slice(-2);}
+    wireForm(cf,document.getElementById("contact-msg"),{
+      busy:"Sending…",
+      check:function(f){if(!f("name"))return nameErr;if(!EMAIL_RE.test(f("email")))return emailErr;if(f("message").length<3)return "Write us a quick note so we know what you're after.";return "";},
+      payload:function(f){var d=f("gig_date");return {name:f("name"),email:f("email"),gig_date:d||"(not given)",message:f("message"),source:"firesidechats website contact form",_subject:"Website message from "+f("name")+(d?" (gig date "+d+")":""),_template:"table",_captcha:"false"};},
+      done:function(form,msg){msg.textContent="";form.reset();form.classList.add("sent");var ok=form.querySelector(".form-ok");if(ok)ok.focus();},
+      failHtml:'That didn\'t go through. Email us directly at <a href="mailto:firesidechats5@gmail.com?subject=Booking%20Fireside%20Chats">firesidechats5@gmail.com</a>.'
+    });
+    if(/[?&]sent=contact/.test(location.search)){cf.classList.add("sent");}
+  }
+
+  // floating Instagram follow button (phones): appears after the hero, hides where a form or the follow section is on screen
+  var fl=document.getElementById("ig-float");
+  if(fl){
+    var hide=0;
+    function upd(){fl.classList.toggle("show",window.scrollY>500&&hide===0);}
+    window.addEventListener("scroll",upd,{passive:true}); upd();
+    if("IntersectionObserver" in window){
+      var fio=new IntersectionObserver(function(es){es.forEach(function(e){hide+=e.isIntersecting?1:-1;});hide=Math.max(0,hide);upd();});
+      ["contact","join","follow"].forEach(function(id){var el=document.getElementById(id);if(el)fio.observe(el);});
+    }
+  }
+
+  // tell a friend
+  var sb=document.getElementById("share-btn");
+  if(sb){sb.addEventListener("click",function(){
+    var data={title:"Fireside Chats",text:"Fireside Chats, a Newport Beach live cover band. Rock, pop and dance-floor bangers.",url:"https://firesidechatsoc.com/"};
+    if(navigator.share){navigator.share(data).catch(function(){});}
+    else if(navigator.clipboard){navigator.clipboard.writeText(data.url).then(function(){sb.textContent="Link copied";setTimeout(function(){sb.textContent="Tell a friend";},2500);});}
+    else{location.href="mailto:?subject="+encodeURIComponent(data.title)+"&body="+encodeURIComponent(data.text+" "+data.url);}
+  });}
+
+  // keep the MusicEvent structured data pointed at the next upcoming show
+  (function(){
+    var node=document.getElementById("ld-json"); if(!node) return;
+    try{
+      var g=JSON.parse(node.textContent), idx=-1;
+      g["@graph"].forEach(function(x,i){if(x["@type"]==="MusicEvent")idx=i;});
+      if(idx<0) return;
+      if(!up.length){g["@graph"].splice(idx,1);}
+      else{
+        var n=up[0], d=parse(n.date), mm=d.getMonth(), dst=(mm>2&&mm<10)||(mm===2&&d.getDate()>=8)||(mm===10&&d.getDate()<2);
+        var off=dst?"-07:00":"-08:00", iso=n.date, tm=/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/i.exec(n.time||"");
+        if(tm){var h=+tm[1]%12+(/pm/i.test(tm[3])?12:0);iso+="T"+("0"+h).slice(-2)+":"+(tm[2]||"00")+":00"+off;}
+        var ev=g["@graph"][idx];
+        ev.name="Fireside Chats live at "+n.venue+(n.title?": "+n.title:"");
+        ev.startDate=iso; delete ev.endDate;
+        if(n.note) ev.description=n.note+" "+(n.time||"")+" at "+n.venue+"."; else ev.description="Fireside Chats live at "+n.venue+", "+(n.address||"")+".";
+        var a=(n.address||"").split(","); 
+        ev.location={"@type":"Place","name":n.venue,"address":{"@type":"PostalAddress","streetAddress":a[0]||"","addressLocality":(a[1]||"").trim()||"Newport Beach","addressRegion":"CA","postalCode":((/\b\d{5}\b/.exec(n.address||"")||[""])[0]),"addressCountry":"US"}};
+        if(n.poster) ev.image=["https://firesidechatsoc.com/"+n.poster,"https://firesidechatsoc.com/img/og-preview.jpg"];
+        else ev.image=["https://firesidechatsoc.com/img/og-preview.jpg"];
+      }
+      node.textContent=JSON.stringify(g);
+    }catch(e){}
+  })();
 })();
