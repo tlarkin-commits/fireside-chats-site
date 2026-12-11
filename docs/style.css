@@ -152,7 +152,7 @@ h2{font-size:clamp(3rem,7vw,5.2rem)}
 
 /* art */
 .art{background:var(--bg2)}
-.art-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.art-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .art-grid .lb{padding:0;border:0;background:none;cursor:zoom-in;border-radius:var(--r);overflow:hidden}
 .art-grid img{width:100%;height:360px;object-fit:cover;transition:transform .7s var(--ease)}
 .art-grid .lb:hover img{transform:scale(1.05)}
@@ -209,3 +209,40 @@ h2{font-size:clamp(3rem,7vw,5.2rem)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
 .past .gig .date.approx .d{font-size:1.05rem;line-height:1.05;word-break:break-word}
 @media (max-width:700px){.gig .date.approx .d{font-size:1rem}}
+
+/* band: real photo + member cards (replaces the old drawn portraits) */
+.band-shot{margin:0 0 clamp(28px,4vw,48px)}
+.band-shot .lb{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:20px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.9),0 0 0 1px var(--line)}
+.band-shot img{display:block;width:100%;height:auto;aspect-ratio:1259/1014;object-fit:cover;object-position:center;transition:transform .8s var(--ease)}
+.band-shot .lb:hover img{transform:scale(1.02)}
+.band-shot figcaption{margin-top:14px;text-align:center;font-family:"Playfair Display",serif;font-style:italic;color:var(--soft)}
+.member.has-photo .lb{border-radius:var(--r)}
+.member.has-photo img{aspect-ratio:4/5;border-radius:var(--r);background:#1a1513;object-position:center 35%}
+.member-card{aspect-ratio:4/5;border-radius:var(--r);display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 0%,rgba(232,100,42,.22),transparent 60%),linear-gradient(160deg,#221a16,#120e0c);box-shadow:0 0 0 1px var(--line),0 24px 50px -20px rgba(0,0,0,.9)}
+.member-card b{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:clamp(3rem,5vw,4.6rem);letter-spacing:.06em;color:transparent;-webkit-text-stroke:1.5px rgba(242,182,70,.75)}
+
+
+
+/* band roster */
+.roster{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.roster li{padding:22px 14px 20px;border-top:2px solid var(--ember);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0));border-radius:0 0 12px 12px;text-align:center;display:grid;gap:6px;align-content:start}
+.roster strong{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:1.55rem;letter-spacing:.04em;line-height:1}
+.roster span{font-size:.74rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ember2)}
+.roster em{font-family:"Playfair Display",serif;font-style:italic;color:var(--soft);font-size:.92rem}
+@media (max-width:900px){.roster{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.roster{grid-template-columns:repeat(2,1fr)}.roster li:last-child{grid-column:1/-1}}
+/* photo gallery */
+.photo-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-bottom:26px;align-items:start}
+.pg{margin:0;grid-column:span 2}
+.pg.wide{grid-column:span 4}
+.pg .lb{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:var(--r);overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.pg img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;transition:transform .7s var(--ease)}
+.pg.tall{grid-column:span 2}
+.pg.tall img{aspect-ratio:3/4}
+.pg.wide img{aspect-ratio:16/10}
+.pg .lb:hover img{transform:scale(1.03)}
+.pg figcaption{margin-top:10px;font-family:"Playfair Display",serif;font-style:italic;color:var(--soft);font-size:.95rem;line-height:1.35}
+.photo-send{text-align:center;margin:0 0 56px}
+@media (max-width:860px){.photo-grid{grid-template-columns:repeat(2,1fr)}.pg,.pg.wide{grid-column:span 1}.pg.wide{grid-column:span 2}.pg.tall img{aspect-ratio:4/5}}
+
+@media (max-width:860px){.pg.tall img{aspect-ratio:3/4}}
