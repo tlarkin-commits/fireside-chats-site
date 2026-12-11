@@ -2,107 +2,169 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fireside Chats · Live Cover Band · Newport Beach, CA</title>
-<meta name="description" content="Fireside Chats is a five-piece cover band from Newport Beach, CA playing decades of bangers. See upcoming shows and join the email list.">
-<meta property="og:title" content="Fireside Chats · Newport Beach Cover Band">
-<meta property="og:description" content="Decades of bangers, warm vibes, zero judgment. Next show: The Shamrock, Sat Dec 12.">
-<meta property="og:image" content="img/hero.jpg">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fireside Chats | Live Rock &amp; Cover Band | Newport Beach, CA</title>
+<meta name="description" content="Fireside Chats is a five-piece rock and cover band from Newport Beach, California. Upcoming shows, photos, and the email list.">
+<link rel="canonical" href="https://tlarkin-commits.github.io/fireside-chats-site/">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#1b1020">
+<meta property="og:site_name" content="Fireside Chats">
+<meta property="og:title" content="Fireside Chats | Newport Beach Rock &amp; Cover Band">
+<meta property="og:description" content="Decades of bangers, played loud. Next show: The Shamrock, Newport Beach, Sat Dec 12, 9 PM.">
+<meta property="og:url" content="https://tlarkin-commits.github.io/fireside-chats-site/">
+<meta property="og:image" content="https://tlarkin-commits.github.io/fireside-chats-site/img/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tlarkin-commits.github.io/fireside-chats-site/img/og-card.jpg">
+<meta name="theme-color" content="#0f0c0b">
 <link rel="icon" type="image/png" href="img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="nav" id="top">
-  <a class="brand" href="#top"><img src="img/logo.png" alt="" width="28" height="36"><span>Fireside Chats</span></a>
-  <nav>
-    <a href="#shows">Shows</a>
-    <a href="#band">The Band</a>
-    <a href="#art">Art</a>
-    <a href="#join" class="pill">Join the list</a>
+<a class="skip" href="#shows">Skip to shows</a>
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Fireside Chats home"><img src="img/logo.png" alt="" width="22" height="28"><span>Fireside Chats</span></a>
+  <nav class="links" aria-label="Main">
+    <a href="#shows">Shows</a><a href="#band">Band</a><a href="#photos">Photos</a><a href="#follow">Follow</a>
+    <a href="#join" class="nav-cta">Join the list</a>
   </nav>
 </header>
 
+<main id="top">
 <section class="hero">
-  <div class="hero-bg" style="background-image:url('img/hero.jpg')"></div>
-  <div class="hero-inner">
-    <img class="hero-logo" src="img/logo.png" alt="Fireside Chats campfire logo" width="88" height="113">
-    <p class="eyebrow">Newport Beach, California</p>
-    <h1>Fireside Chats</h1>
-    <p class="tagline">Decades of bangers, warm vibes, zero judgment.<br>Five friends, one campfire, and the songs you forgot you knew every word to.</p>
-    <div id="next-show" class="next-show" aria-live="polite"></div>
-    <div class="cta-row">
-      <a class="btn primary" href="#join">Get show alerts</a>
-      <a class="btn ghost" href="https://www.instagram.com/firesidechatsband/" target="_blank" rel="noopener">Follow on Instagram</a>
+  <div class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="hero-grid">
+    <div class="hero-copy reveal">
+      <p class="kicker">Newport Beach, California</p>
+      <h1>Fireside<br><span>Chats</span></h1>
+      <p class="lede">Five friends, one loud campfire. We play decades of rock, pop and dance-floor bangers, and we want you singing along by the second chorus.</p>
+      <div id="next-show" class="next-show" aria-live="polite"></div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#shows">See shows</a>
+        <a class="btn btn-ghost" href="#join">Join the list</a>
+      </div>
     </div>
+    <figure class="hero-photo reveal">
+      <img src="img/photos/band-2021.jpg" alt="Fireside Chats band members in front of a roll-up door painted with the Fireside Chats logo" width="832" height="1004">
+      <figcaption>The band, off duty</figcaption>
+    </figure>
   </div>
 </section>
 
 <section id="shows" class="section">
   <div class="wrap">
-    <p class="eyebrow dark">Gigs</p>
-    <h2>Upcoming shows</h2>
-    <div id="upcoming" class="gig-list"></div>
-    <h2 class="past-h">Past shows</h2>
-    <p class="muted">Where the campfire has been lit before. Dates marked "approx." come from old emails without an exact date.</p>
-    <div id="past" class="gig-list past"></div>
-    <noscript><p>Turn on JavaScript to see the show list, or follow us on Instagram for dates.</p></noscript>
+    <header class="sec-head reveal"><p class="kicker">Live</p><h2>Shows</h2></header>
+    <div id="upcoming" class="gigs upcoming"></div>
+    <div class="past-wrap reveal">
+      <h3 class="sub">Past shows</h3>
+      <p class="fine">From the archive of old flyers, set lists and emails. Dates marked "approx." came without an exact day.</p>
+      <div id="past" class="gigs past"></div>
+    </div>
+    <noscript><p class="fine">Turn on JavaScript to see show dates, or follow us on Instagram.</p></noscript>
   </div>
 </section>
 
-<section id="band" class="section warm">
+<section id="band" class="section band">
   <div class="wrap">
-    <p class="eyebrow dark">Meet the band</p>
-    <h2>Five spirit animals, one stage</h2>
-    <p class="muted center">Portraits by our own Oscar Constandse.</p>
-    <div class="band-grid">
-      <figure class="member"><img src="img/tommy.jpg" alt="Tommy as a puma playing guitar" loading="lazy"><figcaption><strong>Tommy Larkin</strong><span>Guitar</span><em>Spirit animal: Puma</em></figcaption></figure>
-      <figure class="member"><img src="img/oscar.jpg" alt="Oscar as a sloth playing bass" loading="lazy"><figcaption><strong>Oscar Constandse</strong><span>Bass</span><em>Spirit animal: Sloth</em></figcaption></figure>
-      <figure class="member"><img src="img/brett.jpg" alt="Brett as an orangutan with instruments" loading="lazy"><figcaption><strong>Brett Baker</strong><em>Spirit animal: Orangutan</em></figcaption></figure>
-      <figure class="member"><img src="img/shaun.jpg" alt="Shaun as a wolf playing drums" loading="lazy"><figcaption><strong>Shaun Lopez</strong><span>Drums</span><em>Spirit animal: Wolf</em></figcaption></figure>
-      <figure class="member"><img src="img/jack.jpg" alt="Jack as a bear playing guitar" loading="lazy"><figcaption><strong>Jack Hogan</strong><em>Spirit animal: Bear</em></figcaption></figure>
+    <header class="sec-head reveal"><p class="kicker">The band</p><h2>Meet the band</h2>
+      <p class="intro">Every band needs a spirit animal. We have five, drawn by our bassist, Oscar.</p></header>
+    <div class="members">
+      <figure class="member reveal"><button class="lb" data-src="img/tommy.jpg" data-cap="Tommy Larkin: the puma"><img src="img/tommy.jpg" alt="Tommy drawn as a puma playing guitar" loading="lazy"></button><figcaption><strong>Tommy Larkin</strong><span>Guitar</span><em>The Puma</em></figcaption></figure>
+      <figure class="member reveal"><button class="lb" data-src="img/oscar.jpg" data-cap="Oscar Constandse: the sloth"><img src="img/oscar.jpg" alt="Oscar drawn as a sloth playing bass" loading="lazy"></button><figcaption><strong>Oscar Constandse</strong><span>Bass</span><em>The Sloth</em></figcaption></figure>
+      <figure class="member reveal"><button class="lb" data-src="img/brett.jpg" data-cap="Brett Baker: the orangutan"><img src="img/brett.jpg" alt="Brett drawn as an orangutan with instruments" loading="lazy"></button><figcaption><strong>Brett Baker</strong><em>The Orangutan</em></figcaption></figure>
+      <figure class="member reveal"><button class="lb" data-src="img/shaun.jpg" data-cap="Shaun Lopez: the wolf"><img src="img/shaun.jpg" alt="Shaun drawn as a wolf playing drums" loading="lazy"></button><figcaption><strong>Shaun Lopez</strong><span>Drums</span><em>The Wolf</em></figcaption></figure>
+      <figure class="member reveal"><button class="lb" data-src="img/jack.jpg" data-cap="Jack Hogan: the bear"><img src="img/jack.jpg" alt="Jack drawn as a bear playing guitar" loading="lazy"></button><figcaption><strong>Jack Hogan</strong><em>The Bear</em></figcaption></figure>
     </div>
   </div>
 </section>
 
-<section id="art" class="section dark-sec">
+<section id="photos" class="section photos">
   <div class="wrap">
-    <p class="eyebrow">Around the campfire</p>
-    <h2>The gallery</h2>
-    <div class="gallery">
-      <img src="img/group.jpg" alt="The whole band as spirit animals around a campfire" loading="lazy">
-      <img src="img/sunsetjam.jpg" alt="Sunset jam on the beach" loading="lazy">
-      <img src="img/stainedglass.jpg" alt="Fireside Chats in stained glass" loading="lazy">
-      <img src="img/sketch.jpg" alt="Pen sketch of the band playing a pub" loading="lazy">
+    <header class="sec-head reveal"><p class="kicker">Photos &amp; flyers</p><h2>From the road</h2>
+      <p class="intro">The band, the flyers, and the nights they promised.</p></header>
+    <div class="photo-feature reveal">
+      <button class="lb" data-src="img/photos/band-2021.jpg" data-cap="Fireside Chats"><img src="img/photos/band-2021.jpg" alt="Fireside Chats band photo" loading="lazy"></button>
+      <div class="photo-note">
+        <p class="quote">"Either way, we are going to rock."</p>
+        <p class="fine">More live shots are on the way. Took one at a show? Send it to <a href="mailto:firesidechats5@gmail.com?subject=Photos%20from%20a%20show">firesidechats5@gmail.com</a> and it might end up here.</p>
+      </div>
+    </div>
+    <div class="posters">
+      <button class="poster lb reveal" data-src="img/posters/2026-12-12-shamrock.jpg" data-cap="The Shamrock, Dec 12, 2026"><img src="img/posters/2026-12-12-shamrock.jpg" alt="Flyer: The Shamrock, December 12, 2026" loading="lazy"><span>Shamrock · Dec 2026</span></button>
+      <button class="poster lb reveal" data-src="img/posters/2026-10-10-shamrock.jpg" data-cap="The Shamrock, Oct 10, 2026"><img src="img/posters/2026-10-10-shamrock.jpg" alt="Flyer: The Shamrock, October 10, 2026" loading="lazy"><span>Shamrock · Oct 2026</span></button>
+      <button class="poster lb reveal" data-src="img/posters/2026-08-22-shamrock.jpg" data-cap="The Shamrock, Aug 22, 2026"><img src="img/posters/2026-08-22-shamrock.jpg" alt="Flyer: The Shamrock, August 22, 2026" loading="lazy"><span>Shamrock · Aug 2026</span></button>
+      <button class="poster lb reveal" data-src="img/posters/2025-07-24-tiki-bar.jpg" data-cap="The Tiki Bar, Jul 24, 2025"><img src="img/posters/2025-07-24-tiki-bar.jpg" alt="Flyer: The Tiki Bar OC, Thursday 7 PM" loading="lazy"><span>Tiki Bar · Jul 2025</span></button>
+      <button class="poster lb reveal" data-src="img/posters/2025-06-14-harp-inn.jpg" data-cap="The Harp Inn, Jun 14, 2025"><img src="img/posters/2025-06-14-harp-inn.jpg" alt="Flyer: The Harp Inn, Costa Mesa" loading="lazy"><span>Harp Inn · Jun 2025</span></button>
+      <button class="poster lb reveal" data-src="img/posters/2024-04-19-blue-beet.jpg" data-cap="The Blue Beet, Apr 19, 2024"><img src="img/posters/2024-04-19-blue-beet.jpg" alt="Flyer: The Blue Beet, April 19" loading="lazy"><span>Blue Beet · Apr 2024</span></button>
+    </div>
+  </div>
+</section>
+
+<section id="art" class="section art">
+  <div class="wrap">
+    <header class="sec-head reveal"><p class="kicker">Original art by Oscar Constandse</p><h2>Around the campfire</h2></header>
+    <div class="art-grid">
+      <button class="lb reveal" data-src="img/group.jpg" data-cap="Spirit animals"><img src="img/group.jpg" alt="The band as spirit animals around a campfire" loading="lazy"></button>
+      <button class="lb reveal" data-src="img/sunsetjam.jpg" data-cap="Sunset jam"><img src="img/sunsetjam.jpg" alt="Sunset jam on the beach" loading="lazy"></button>
+      <button class="lb reveal" data-src="img/stainedglass.jpg" data-cap="Stained glass"><img src="img/stainedglass.jpg" alt="Fireside Chats as a stained-glass window" loading="lazy"></button>
+      <button class="lb reveal" data-src="img/sketch.jpg" data-cap="Pub sketch"><img src="img/sketch.jpg" alt="Pen sketch of the band playing a pub" loading="lazy"></button>
     </div>
   </div>
 </section>
 
 <section id="join" class="section join">
-  <div class="wrap narrow">
-    <p class="eyebrow dark">Join the list</p>
-    <h2>Never miss a fireside</h2>
-    <p class="muted center">One email before each show. No spam, just dates, venues and the occasional puppet show rumor.</p>
-    <form id="signup" class="signup" novalidate>
-      <label>Name<input type="text" name="name" autocomplete="name" required maxlength="120" placeholder="Your name"></label>
-      <label>Email<input type="email" name="email" autocomplete="email" required maxlength="200" placeholder="you@example.com"></label>
-      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button type="submit" class="btn primary">Count me in</button>
-      <p id="signup-msg" class="form-msg" role="status"></p>
-    </form>
+  <div class="wrap join-grid">
+    <div class="join-copy reveal">
+      <p class="kicker">The list</p>
+      <h2>Join the list</h2>
+      <p class="intro left">One email before each show with the date, venue and start time. That's it.</p>
+      <form id="signup" class="signup" novalidate>
+        <div class="field"><label for="f-name">Name</label><input id="f-name" type="text" name="name" autocomplete="name" required maxlength="120" placeholder="Your name"></div>
+        <div class="field"><label for="f-email">Email</label><input id="f-email" type="email" name="email" autocomplete="email" required maxlength="200" placeholder="you@example.com"></div>
+        <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit" class="btn btn-primary btn-block">Count me in</button>
+        <p id="signup-msg" class="form-msg" role="status"></p>
+      </form>
+    </div>
+    <figure class="qr-card reveal">
+      <img src="qr/fireside-join-qr-web.png" alt="QR code that opens the Fireside Chats email signup" width="444" height="444">
+      <figcaption><strong>Scan to join the list</strong><span>Point your phone camera here</span></figcaption>
+      <a class="qr-dl" href="qr/fireside-join-qr.png" download>Download QR for flyers</a>
+    </figure>
   </div>
 </section>
 
+<section id="follow" class="section follow">
+  <div class="wrap follow-inner reveal">
+    <p class="kicker">Follow</p>
+    <h2>Follow along</h2>
+    <p class="intro">Clips, flyers and new dates show up on Instagram first.</p>
+    <div class="cta-row center">
+      <a class="btn btn-primary" href="https://www.instagram.com/firesidechatsband/" target="_blank" rel="noopener">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 4.8a5 5 0 100 10 5 5 0 000-10zm0 8.2a3.2 3.2 0 110-6.4 3.2 3.2 0 010 6.4zm5.2-9.6a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4z"/></svg>
+        @firesidechatsband</a>
+      <a class="btn btn-ghost" href="mailto:firesidechats5@gmail.com?subject=Booking%20Fireside%20Chats">Book the band</a>
+    </div>
+  </div>
+</section>
+</main>
+
 <footer class="footer">
-  <img src="img/logo.png" alt="" width="34" height="44">
-  <p><strong>Fireside Chats</strong> · Newport Beach, CA</p>
-  <p><a href="https://www.instagram.com/firesidechatsband/" target="_blank" rel="noopener">Instagram @firesidechatsband</a> · Booking: <a href="mailto:firesidechats5@gmail.com">firesidechats5@gmail.com</a></p>
-  <p class="tiny">Do not pour drinks on the campfire. It is hot, and kinda sexy.</p>
+  <img src="img/logo.png" alt="" width="26" height="33">
+  <p class="f-brand">Fireside Chats</p>
+  <p>Newport Beach, CA · <a href="mailto:firesidechats5@gmail.com">firesidechats5@gmail.com</a> · <a href="https://www.instagram.com/firesidechatsband/" target="_blank" rel="noopener">Instagram</a></p>
+  <p class="fine">Please don't pour drinks on the campfire.</p>
 </footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
+  <button class="lb-close" aria-label="Close">&times;</button>
+  <button class="lb-prev" aria-label="Previous">&#8249;</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="lb-next" aria-label="Next">&#8250;</button>
+</div>
 
 <script src="gigs.js"></script>
 <script src="app.js"></script>
