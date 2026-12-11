@@ -262,16 +262,21 @@ h2{font-size:clamp(3rem,7vw,5.2rem)}
 .band-banner figcaption{margin-top:14px;text-align:center;font-family:"Playfair Display",serif;font-style:italic;color:var(--soft)}
 @media (max-width:700px){.band-banner img{aspect-ratio:4/3;object-position:center 50%}}
 
-/* dreamy beach background behind the hero */
-.hero{background:
-  linear-gradient(90deg,rgba(11,9,8,.88) 0%,rgba(11,9,8,.66) 45%,rgba(11,9,8,.50) 100%),
-  linear-gradient(180deg,rgba(11,9,8,.55) 0%,rgba(11,9,8,.25) 45%,rgba(11,9,8,.85) 100%),
-  url("img/photos/hero-night-fire-pits.jpg") center 55%/cover no-repeat,
-  #0b0908;
-  background-image:
-  linear-gradient(90deg,rgba(11,9,8,.88) 0%,rgba(11,9,8,.66) 45%,rgba(11,9,8,.50) 100%),
-  linear-gradient(180deg,rgba(11,9,8,.55) 0%,rgba(11,9,8,.25) 45%,rgba(11,9,8,.85) 100%),
-  image-set(url("img/photos/hero-night-fire-pits.webp") type("image/webp"), url("img/photos/hero-night-fire-pits.jpg") type("image/jpeg"))}
+/* main hero: B&W brick-wall band photo behind the hero text, subtle overlay for legibility */
+.hero{background:#0b0908}
+.hero-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
+.hero-bg img{display:block;width:100%;height:100%;object-fit:cover;object-position:58% 38%}
+.hero-bg::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,rgba(11,9,8,.74) 0%,rgba(11,9,8,.50) 40%,rgba(11,9,8,.16) 100%),
+  linear-gradient(180deg,rgba(11,9,8,.55) 0%,rgba(11,9,8,.18) 45%,rgba(11,9,8,.80) 100%)}
+.hero .embers{z-index:1}
+.hero-grid{grid-template-columns:1fr}
+.hero-copy{max-width:640px}
+@media (max-width:860px){
+  .hero{align-items:flex-end;padding-top:calc(72px + 100vw * 1014 / 1259 + 8px);padding-bottom:56px;min-height:0}
+  .hero-bg img{height:auto;bottom:auto;aspect-ratio:1259/1014;object-position:center}
+  .hero-bg::after{background:linear-gradient(180deg,rgba(11,9,8,.35) 0%,rgba(11,9,8,0) 12%,rgba(11,9,8,0) calc(72px + 100vw * 1014 / 1259 - 110px),rgba(11,9,8,.92) calc(72px + 100vw * 1014 / 1259 - 4px),#0b0908 calc(72px + 100vw * 1014 / 1259 + 40px))}
+}
 
 /* aspect-ratio safety: never distort photos */
 img{height:auto}
@@ -283,7 +288,7 @@ img{height:auto}
 .roster.profiles img[src*="tom.jpg"]{object-position:center 20%}
 .roster.profiles img[src*="jack-strat.jpg"]{object-position:center 30%}
 .roster.profiles img[src*="oscar-bass-beach.jpg"]{object-position:center 25%}
-.roster.profiles img[src*="brett-kitchen.jpg"]{object-position:center 30%}
+.roster.profiles img[src*="brett-uke.jpg"]{object-position:center 30%}
 .roster.profiles img[src*="shaun.jpg"]{object-position:center 30%}
 .pg img,.pg.tall img,.pg.wide img{height:auto;object-fit:cover}
 .art-grid img{object-fit:cover}
@@ -295,3 +300,4 @@ img{height:auto}
 .band-banner.meet-hero .lb{border-radius:20px}
 .band-banner.meet-hero img{display:block;width:100%;height:auto;aspect-ratio:839/537;object-fit:cover;object-position:center}
 @media (max-width:700px){.band-banner.meet-hero{border-radius:14px}.band-banner.meet-hero .lb{border-radius:14px}.band-banner.meet-hero img{aspect-ratio:839/537}}
+.hero-copy h1,.hero-copy .lede,.hero-copy .kicker{text-shadow:0 2px 18px rgba(0,0,0,.75),0 0 4px rgba(0,0,0,.6)}
