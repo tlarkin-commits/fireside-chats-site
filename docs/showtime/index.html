@@ -150,6 +150,9 @@
 .afterburn-skip{background:none;border:0;color:var(--soft);font:inherit;font-size:.9rem;text-decoration:underline;cursor:pointer;justify-self:center;padding:4px}
 @keyframes afterIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
+.getlist{margin-top:16px}
+.getlist .btn-list{width:auto;display:inline-flex;padding:11px 24px;font-size:.92rem;border:1.5px solid var(--ember2);color:var(--ember2);background:transparent;border-radius:999px}
+.getlist .btn-list:hover,.getlist .btn-list:focus-visible{background:rgba(232,100,42,.14);color:var(--gold);border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -164,6 +167,7 @@
       <nav class="jump" aria-label="On this page">
         <a href="#request">Request</a><a href="#join">Join</a><a href="#footage">Clips</a><a href="#follow">Follow</a><a href="#shows">Shows</a><a href="#setlist">Set list</a>
       </nav>
+      <p class="getlist"><a class="btn btn-list" id="get-list" href="#join">Get on the list</a></p>
     </div>
 
 
@@ -350,5 +354,25 @@
 <script src="/clips/vote.js" defer></script>
 <script src="/clips/fire.js" defer></script>
 <script src="/clips/hub.js" defer></script>
+<script>
+// "Get on the list": smooth-scroll to the email signup and focus its email field.
+(function () {
+  var btn = document.getElementById("get-list");
+  if (!btn) return;
+  btn.addEventListener("click", function (e) {
+    var join = document.getElementById("join");
+    if (!join) return;
+    e.preventDefault();
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    join.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    var wrap = document.getElementById("join-form-wrap");
+    var email = document.getElementById("join-email");
+    if (email && wrap && !wrap.hidden) {
+      setTimeout(function () { try { email.focus({ preventScroll: true }); } catch (err) { email.focus(); } }, reduce ? 0 : 650);
+    }
+    if (history.replaceState) history.replaceState(null, "", location.pathname + location.search + "#join");
+  });
+})();
+</script>
 </body>
 </html>
