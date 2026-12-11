@@ -153,6 +153,8 @@
 .getlist{margin-top:16px}
 .getlist .btn-list{width:auto;display:inline-flex;padding:11px 24px;font-size:.92rem;border:1.5px solid var(--ember2);color:var(--ember2);background:transparent;border-radius:999px}
 .getlist .btn-list:hover,.getlist .btn-list:focus-visible{background:rgba(232,100,42,.14);color:var(--gold);border-color:var(--gold)}
+.ig-field{margin:16px 0 0}
+.ig-field input{font-size:16px}
 </style>
 </head>
 <body>
@@ -289,17 +291,21 @@
     <section class="card" id="footage" aria-labelledby="footage-h">
       <span class="num">Step 3</span>
       <h2 id="footage-h">Got any footage? Wanna share pics?</h2>
-      <p class="blurb">Send us your videos and pics from tonight. The good ones might end up on our Instagram, and you'll get to feel famous for about a day.</p>
+      <p class="blurb">Send us your clips and pics from tonight. The best ones go up on our Instagram story (@firesidechatsband), and we'll tag you. Fame, or at least 24 hours of it.</p>
       <div id="uploader">
         <label class="btn btn-primary btn-xl pick" id="pick-label" for="file-input">
           <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
           Pick photos &amp; videos</label>
         <input id="file-input" type="file" multiple accept="image/*,video/*" class="hp-file">
         <p class="fineprint" style="font-style:normal" id="upload-hint">Straight from your camera roll. No sign-in, no app. Up to 20 files, 2 GB each.</p>
+        <div class="field ig-field">
+          <label for="up-ig">Your Instagram @ <span class="opt">(optional, so we can tag you)</span></label>
+          <input id="up-ig" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="yourhandle">
+        </div>
         <details class="who">
           <summary>Add your name or email <span class="opt">(optional, so we can credit you)</span></summary>
           <div class="who-grid">
-            <div class="field"><label for="up-name">Name or IG handle</label><input id="up-name" type="text" autocomplete="nickname" placeholder="@yourhandle"></div>
+            <div class="field"><label for="up-name">Name</label><input id="up-name" type="text" autocomplete="nickname" placeholder="@yourhandle"></div>
             <div class="field"><label for="up-email">Email</label><input id="up-email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com"></div>
           </div>
         </details>

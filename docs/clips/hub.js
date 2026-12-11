@@ -273,13 +273,35 @@
     hint.hidden = true;
   }
 
+  // Instagram handle: strip leading @ signs and all spaces, keep only handle characters.
+  function cleanIg(v) {
+    return String(v || "").replace(/\s+/g, "").replace(/^@+/, "").replace(/[^A-Za-z0-9._]/g, "").slice(0, 30);
+  }
+  var igInput = document.getElementById("up-ig");
+  var LS_IG = "fc_ig_handle";
+  function igHandle() { return igInput ? cleanIg(igInput.value) : ""; }
+  if (igInput) {
+    try { var savedIg = localStorage.getItem(LS_IG); if (savedIg) igInput.value = cleanIg(savedIg); } catch (e) {}
+    igInput.addEventListener("blur", function () { igInput.value = cleanIg(igInput.value); });
+    igInput.addEventListener("change", function () {
+      var h = cleanIg(igInput.value);
+      try { if (h) localStorage.setItem(LS_IG, h); else localStorage.removeItem(LS_IG); } catch (e) {}
+    });
+  }
+
   function fanInfo() {
     var f = {};
     try { f = JSON.parse(localStorage.getItem("fc_fan") || "{}") || {}; } catch (e) {}
     var n = document.getElementById("up-name"), em = document.getElementById("up-email");
+    var base = (n && n.value.trim()) || f.name || "";
+    var ig = igHandle();
+    // Until the backend update is deployed it ignores igHandle, so the handle also rides
+    // along in fanName, which the current backend already writes to the Sheet and Drive.
+    var fanName = ig ? (base ? base + " (@" + ig + ")" : "@" + ig) : base;
     return {
-      fanName: (n && n.value.trim()) || f.name || "",
-      email: (em && em.value.trim()) || f.email || ""
+      fanName: fanName,
+      email: (em && em.value.trim()) || f.email || "",
+      igHandle: ig
     };
   }
   // prefill optional fields from saved fan info
@@ -348,7 +370,7 @@
     var who = fanInfo();
     setState(item, "Starting…", 0);
     if (!item.uploadId) {
-      var st = await call({ action: "start", name: file.name, size: file.size, mime: file.type || "", show: SHOW, fanName: who.fanName, email: who.email });
+      var st = await call({ action: "start", name: file.name, size: file.size, mime: file.type || "", show: SHOW, fanName: who.fanName, email: who.email, igHandle: who.igHandle });
       if (!st.ok) throw new Error(st.error || "Could not start the upload.");
       item.uploadId = st.uploadId;
       item.offset = 0;
@@ -430,7 +452,7 @@
       msg.className = "msg ok";
       msg.textContent = batchDone === 1 ? "Got it. Thanks for sharing!" : "Got all " + batchDone + ". Thanks for sharing!";
       var who = fanInfo();
-      call({ action: "upload_done", show: SHOW, fanName: who.fanName, email: who.email, page: location.pathname, fileId: lastFileId, count: batchDone }).catch(function () {});
+      call({ action: "upload_done", show: SHOW, fanName: who.fanName, email: who.email, igHandle: who.igHandle, page: location.pathname, fileId: lastFileId, count: batchDone }).catch(function () {});
       batchDone = 0;
     }
   }
