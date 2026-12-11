@@ -14,7 +14,7 @@
   };
   // Apps Script web app /exec URL (uploads + signup follow-up email).
   // Leave as the placeholder until the script is deployed; uploads then show "opening soon".
-  window.FC_UPLOAD_ENDPOINT = "PASTE_APPS_SCRIPT_EXEC_URL_HERE"; // <-- paste the Apps Script /exec URL here
+  window.FC_UPLOAD_ENDPOINT = "https://script.google.com/macros/s/AKfycbw6AMK3B83v71-Tm1PTsu7wUVkOd9XBDLQPM3J8cczeMX-7WF2hWsb57YL_5fBe7O5C/exec"; // Apps Script web app (fan uploads + signup follow-up)
 
   var LS_FAN = "fc_fan";          // {email, name} once joined
   var LS_UNLOCK = "fc_loot_unlocked";
