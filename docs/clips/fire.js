@@ -165,6 +165,7 @@
       msgEl.className = "msg ok";
       msgEl.textContent = "Your request has been received by the fire. The fire will consider it.";
       busy = false;
+      try { document.dispatchEvent(new CustomEvent("fc:burn-done", { detail: { song: song } })); } catch (e) {}
     };
     slip.classList.remove("drop", "burn", "fade");
     void slip.offsetWidth;

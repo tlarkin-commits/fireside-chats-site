@@ -103,16 +103,13 @@
   }
   if (unlocked()) showLoot();
 
-  joinForm.addEventListener("submit", function (e) {
-    e.preventDefault();
-    if (joinForm.website && joinForm.website.value) return; // bot trap
-    var email = clean(document.getElementById("join-email").value, 120);
-    var name = clean(document.getElementById("join-name").value, 80);
+  // Sends a signup (used by the join card and the post-burn email ask). Returns false if the email is bad.
+  function submitJoin(email, name, msgEl, emailEl) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      joinMsg.className = "msg err";
-      joinMsg.textContent = "That email looks a little off. Mind checking it?";
-      document.getElementById("join-email").focus();
-      return;
+      msgEl.className = "msg err";
+      msgEl.textContent = "That email looks a little off. Mind checking it?";
+      if (emailEl) emailEl.focus();
+      return false;
     }
     if (endpointReady()) {
       // The script logs the entry row and (once Tom approves) sends the reward email.
@@ -127,7 +124,67 @@
     var ls = store("localStorage");
     try { if (ls) ls.setItem(LS_UNLOCK, "1"); } catch (e2) {}
     showLoot();
-    loot.scrollIntoView({ behavior: "smooth", block: "start" });
+    showAfterLoot();
+    return true;
+  }
+
+  joinForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (joinForm.website && joinForm.website.value) return; // bot trap
+    var email = clean(document.getElementById("join-email").value, 120);
+    var name = clean(document.getElementById("join-name").value, 80);
+    if (submitJoin(email, name, joinMsg, document.getElementById("join-email"))) {
+      loot.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+
+  // ---- post-burn email ask (offer the loot after the fan has already sent a request) ----
+  var afterBurn = document.getElementById("after-burn");
+  var afterWrap = document.getElementById("after-form-wrap");
+  var afterForm = document.getElementById("after-form");
+  var afterMsg = document.getElementById("after-msg");
+  var afterLoot = document.getElementById("after-loot");
+  var afterSkip = document.getElementById("after-skip");
+  var LS_ASK_DONE = "fc_after_ask_done";
+  function askDone() {
+    var ls = store("localStorage");
+    try { return !!(ls && ls.getItem(LS_ASK_DONE)); } catch (e) { return false; }
+  }
+  function showAfterLoot() {
+    if (!afterBurn || !afterLoot) return;
+    if (afterWrap) afterWrap.hidden = true;
+    afterLoot.hidden = false;
+    var n = fan().name;
+    var h = document.getElementById("after-hello");
+    if (h) h.textContent = n ? "You're in, " + n + ". Here's your loot." : "You're in. Here's your loot.";
+  }
+  document.addEventListener("fc:burn-done", function () {
+    if (!afterBurn) return;
+    if (unlocked()) {
+      // already joined: just show the loot again, no second ask
+      afterBurn.hidden = false;
+      showAfterLoot();
+      return;
+    }
+    if (askDone()) return;
+    afterBurn.hidden = false;
+    setTimeout(function () { afterBurn.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 50);
+  });
+  if (afterForm) afterForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (afterForm.website && afterForm.website.value) return;
+    var emailEl = document.getElementById("after-email");
+    var email = clean(emailEl.value, 120);
+    var nm = document.getElementById("song-name");
+    var name = nm ? clean(nm.value, 40) : "";
+    if (submitJoin(email, name, afterMsg, emailEl)) {
+      afterLoot.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  });
+  if (afterSkip) afterSkip.addEventListener("click", function () {
+    var ls = store("localStorage");
+    try { if (ls) ls.setItem(LS_ASK_DONE, "1"); } catch (e) {}
+    afterBurn.hidden = true;
   });
 
   // ---- 2. Request a song ----
@@ -151,7 +208,9 @@
       return;
     }
     var f = fan();
-    send("request", { song: song, email: f.email || "", name: f.name || "" });
+    var nmEl = document.getElementById("song-name");
+    var reqName = (nmEl && clean(nmEl.value, 40)) || f.name || "";
+    send("request", { song: song, email: f.email || "", name: reqName });
     reqMsg.className = "msg";
     reqMsg.textContent = "";
     pick.value = ""; other.value = "";

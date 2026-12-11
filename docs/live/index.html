@@ -142,6 +142,13 @@
   .reward.wp figure{max-width:220px}
   .reward.vc figure{max-width:320px}
 }
+/* post-burn email ask */
+.afterburn{margin-top:18px;padding:18px 16px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(242,182,70,.12),rgba(232,100,42,.10));border:1px solid rgba(242,182,70,.35);animation:afterIn .5s ease both}
+.afterburn-h{font-family:"Bebas Neue",sans-serif;font-size:1.9rem;letter-spacing:.03em;margin:0 0 6px;color:var(--gold)}
+.afterburn .blurb{margin-bottom:14px}
+.afterburn-skip{background:none;border:0;color:var(--soft);font:inherit;font-size:.9rem;text-decoration:underline;cursor:pointer;justify-self:center;padding:4px}
+@keyframes afterIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
 </style>
 </head>
 <body>
@@ -152,11 +159,76 @@
     <div class="hub-head">
       <p class="kicker">Show night HQ<span id="show-label"></span></p>
       <h1>You found<span>the good stuff.</span></h1>
-      <p class="intro">Join the crew and your loot shows up right here. Then request a song, send us your clips, and follow along for the next one.</p>
+      <p class="intro">Request a song, feed it to the fire, and watch it burn. Then send us your clips and follow along for the next one.</p>
       <nav class="jump" aria-label="On this page">
-        <a href="#join">Join</a><a href="#setlist">Set list</a><a href="#request">Request</a><a href="#footage">Clips</a><a href="#follow">Follow</a><a href="#shows">Shows</a>
+        <a href="#request">Request</a><a href="#join">Join</a><a href="#footage">Clips</a><a href="#follow">Follow</a><a href="#shows">Shows</a><a href="#setlist">Set list</a>
       </nav>
     </div>
+
+
+    <!-- 2. Request a song -->
+    <section class="card" id="request" aria-labelledby="request-h">
+      <span class="num">Start here &middot; no email needed</span>
+      <h2 id="request-h">Request a song</h2>
+      <p class="blurb">Pick one from our list or type in whatever you're dying to hear, then feed it to the fire. Cashing in your voucher? Tell the band in person too.</p>
+      <form id="request-form" novalidate>
+        <div class="field">
+          <label for="song-pick">From our list</label>
+          <select id="song-pick" name="song-pick"><option value="">Choose a song...</option></select>
+        </div>
+        <div class="field">
+          <label for="song-other">Or type a song <span class="opt">(and the artist, if you like)</span></label>
+          <input id="song-other" name="song-other" type="text" maxlength="120" placeholder="Something else entirely">
+        </div>
+        <div class="field">
+          <label for="song-name">Your first name <span class="opt">(optional, so the band knows who asked)</span></label>
+          <input id="song-name" name="song-name" type="text" maxlength="40" autocomplete="given-name" placeholder="First name">
+        </div>
+        <div class="hp" aria-hidden="true"><label for="request-website">Website</label><input id="request-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <button class="btn btn-primary" type="submit">Feed it to the fire</button>
+      </form>
+      <div class="firestage" id="firestage" aria-hidden="true">
+        <div class="slip" id="slip"><span id="slip-text"></span></div>
+        <canvas id="fire-canvas" width="360" height="230"></canvas>
+      </div>
+        <p class="msg" id="request-msg" role="status" aria-live="polite"></p>
+      <p class="fineprint">Fine print: No guarantee we will listen to you, or even hear you, since you probably did this while we're playing music and potentially several beers deep.</p>
+      <!-- Post-burn email ask: shown after the fire finishes the slip -->
+      <div class="afterburn" id="after-burn" hidden>
+        <div id="after-form-wrap">
+          <p class="afterburn-h">Want a little something back?</p>
+          <p class="blurb">Drop your email and we'll send you the free song request voucher and a phone wallpaper, you're automatically entered to win a personal serenade from the band, and you'll get the occasional heads-up about where we play next. No spam, we're too lazy.</p>
+          <form id="after-form" novalidate>
+            <div class="field">
+              <label for="after-email">Email</label>
+              <input id="after-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required>
+            </div>
+            <div class="hp" aria-hidden="true"><label for="after-website">Website</label><input id="after-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+            <button class="btn btn-primary" type="submit">Send me the loot</button>
+            <button class="afterburn-skip" id="after-skip" type="button">No thanks, just the song</button>
+            <p class="msg" id="after-msg" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+        <div id="after-loot" hidden>
+          <p class="loot-hello" id="after-hello">You're in. Here's your loot.</p>
+          <p class="blurb">Screenshot the voucher, save the wallpaper, and enjoy. You're in the Personal Serenade raffle too.</p>
+          <div class="reward-grid">
+            <div class="reward vc">
+              <h3>Free song request</h3>
+              <figure><img src="/thanks/img/fireside-chats-song-request-voucher.jpg" width="1200" height="1840" alt="Fireside Chats free song request voucher" loading="lazy"></figure>
+              <a class="btn btn-ghost" href="/thanks/img/fireside-chats-song-request-voucher.jpg" download="fireside-chats-song-request-voucher.jpg">Download voucher</a>
+              <p class="tip"><b>Screenshot this voucher</b> and show it to the band.</p>
+            </div>
+            <div class="reward wp">
+              <h3>Phone wallpaper</h3>
+              <figure><img src="/thanks/img/fireside-chats-wallpaper.jpg" width="1290" height="2796" alt="Fireside Chats phone wallpaper" loading="lazy"></figure>
+              <a class="btn btn-primary" href="/thanks/img/fireside-chats-wallpaper.jpg" download="fireside-chats-wallpaper.jpg">Download wallpaper</a>
+              <p class="tip">On an iPhone? <b>Press and hold the picture</b>, then tap <b>Save to Photos</b>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
 
     <a class="raffle" href="#join" aria-label="Personal serenade raffle: join the crew to enter">
@@ -169,7 +241,7 @@
 
     <!-- 1. Join the crew -->
     <section class="card" id="join" aria-labelledby="join-h">
-      <span class="num">Step 1</span>
+      <span class="num">Also &middot; join the crew</span>
       <h2 id="join-h">Join the crew</h2>
       <div id="join-form-wrap">
         <p class="blurb">Drop your email and we'll unlock a free song request voucher and a phone wallpaper, and you're automatically entered to win a personal serenade from the band. We'll also let you know where we play next. No spam, we're too lazy.</p>
@@ -206,48 +278,6 @@
           </div>
         </div>
       </div>
-    </section>
-
-    <!-- Tonight's set list + voting -->
-    <section class="card" id="setlist" aria-labelledby="setlist-h">
-      <span class="num">Crowd control</span>
-      <h2 id="setlist-h">Tonight's set list</h2>
-      <p class="blurb">Vote for what we play next. We might even listen. One vote per song, and yes, you can change your mind.</p>
-
-      <div class="board" id="leaderboard" hidden>
-        <h3 class="board-h">Crowd favorites tonight</h3>
-        <ol class="board-list" id="board-list"></ol>
-        <p class="board-empty" id="board-empty" hidden>No votes yet. Be the first to boss us around.</p>
-        <p class="board-meta" id="board-meta"></p>
-      </div>
-
-      <div id="setlist-groups"></div>
-      <p class="msg" id="vote-msg" role="status" aria-live="polite"></p>
-    </section>
-
-    <!-- 2. Request a song -->
-    <section class="card" id="request" aria-labelledby="request-h">
-      <span class="num">Suggestion box</span>
-      <h2 id="request-h">Request a song</h2>
-      <p class="blurb">Pick one from our list or type in whatever you're dying to hear, then feed it to the fire. Cashing in your voucher? Tell the band in person too.</p>
-      <form id="request-form" novalidate>
-        <div class="field">
-          <label for="song-pick">From our list</label>
-          <select id="song-pick" name="song-pick"><option value="">Choose a song...</option></select>
-        </div>
-        <div class="field">
-          <label for="song-other">Or type a song <span class="opt">(and the artist, if you like)</span></label>
-          <input id="song-other" name="song-other" type="text" maxlength="120" placeholder="Something else entirely">
-        </div>
-        <div class="hp" aria-hidden="true"><label for="request-website">Website</label><input id="request-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-        <button class="btn btn-primary" type="submit">Feed it to the fire</button>
-      </form>
-      <div class="firestage" id="firestage" aria-hidden="true">
-        <div class="slip" id="slip"><span id="slip-text"></span></div>
-        <canvas id="fire-canvas" width="360" height="230"></canvas>
-      </div>
-        <p class="msg" id="request-msg" role="status" aria-live="polite"></p>
-      <p class="fineprint">Fine print: No guarantee we will listen to you, or even hear you, since you probably did this while we're playing music and potentially several beers deep.</p>
     </section>
 
     <!-- 3. Send your clips -->
@@ -289,6 +319,23 @@
       <span class="num">Step 5</span>
       <h2 id="shows-h">Next shows</h2>
       <div class="shows" id="show-list"></div>
+    </section>
+
+    <!-- Tonight's set list + voting -->
+    <section class="card" id="setlist" aria-labelledby="setlist-h">
+      <span class="num">Crowd control</span>
+      <h2 id="setlist-h">Tonight's set list</h2>
+      <p class="blurb">Vote for what we play next. We might even listen. One vote per song, and yes, you can change your mind.</p>
+
+      <div class="board" id="leaderboard" hidden>
+        <h3 class="board-h">Crowd favorites tonight</h3>
+        <ol class="board-list" id="board-list"></ol>
+        <p class="board-empty" id="board-empty" hidden>No votes yet. Be the first to boss us around.</p>
+        <p class="board-meta" id="board-meta"></p>
+      </div>
+
+      <div id="setlist-groups"></div>
+      <p class="msg" id="vote-msg" role="status" aria-live="polite"></p>
     </section>
 
     <p class="hub-foot"><a href="/">Back to firesidechatsoc.com</a></p>
