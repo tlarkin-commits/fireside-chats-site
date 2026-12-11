@@ -56,6 +56,8 @@ window.FIRESIDE_SONGS = [
  "Mr. Brightside",
  "My Own Worst Enemy",
  "My Sharona",
+ "Silver Lining",
+ "Time to Pretend",
  "Need a Favor",
  "Never There",
  "No Woman, No Cry",

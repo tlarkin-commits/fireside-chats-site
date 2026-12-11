@@ -49,6 +49,7 @@ window.FIRESIDE_TONIGHT = [
    "Mr. Brightside",
    "Fat Bottomed Girls",
    "Kids (MGMT)",
+   "Time to Pretend",
    "The Middle",
    "Wish I Knew You",
    "Take Me Out",
@@ -69,6 +70,7 @@ window.FIRESIDE_TONIGHT = [
    "Feel So Close",
    "Get Lucky",
    "Blister in the Sun",
+   "Silver Lining",
    "Blinding Lights",
    "Are You Gonna Be My Girl",
    "My Sharona"
