@@ -1,6 +1,6 @@
 (function(){
   // ---- Signup endpoint (FormSubmit -> band inbox; copied to the band's Google Sheet) ----
-  var FORM_ENDPOINT = "https://formsubmit.co/ajax/firesidechats5@gmail.com";
+  var FORM_ENDPOINT = "https://formsubmit.co/ajax/a346b549271b12230ef4f84ecf9feb1b";
 
   var MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   var DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
