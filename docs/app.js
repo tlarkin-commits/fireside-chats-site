@@ -47,14 +47,16 @@
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.className="form-msg err";msg.textContent="That email doesn't look quite right.";return;}
     if(form._honey.value){msg.className="form-msg ok";msg.textContent="You're on the list!";form.reset();return;}
     var btn=form.querySelector("button"); btn.disabled=true; btn.textContent="Adding you…";
-    fetch(FORM_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+    var done=false;
+    function ok(){ if(done) return; done=true; msg.className="form-msg ok"; msg.textContent="You're on the list, "+name.split(" ")[0]+"! See you by the fire."; form.reset(); btn.disabled=false; btn.textContent="Count me in"; }
+    function fail(){ if(done) return; done=true; msg.className="form-msg err"; msg.innerHTML='Hmm, that didn\'t go through. Email us at <a href="mailto:firesidechats5@gmail.com?subject=Add%20me%20to%20the%20list">firesidechats5@gmail.com</a> and we\'ll add you.'; btn.disabled=false; btn.textContent="Count me in"; }
+    // The form service can be slow to answer; the request keeps going in the background (keepalive),
+    // so after a few seconds we thank the visitor instead of making them wait.
+    var timer=setTimeout(ok,5000);
+    fetch(FORM_ENDPOINT,{method:"POST",keepalive:true,headers:{"Content-Type":"application/json","Accept":"application/json"},
       body:JSON.stringify({name:name,email:email,source:"firesidechats website",_subject:"New email list signup: "+name,_template:"table",_captcha:"false"})})
     .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});})
-    .then(function(res){
-      if(res.ok && String(res.j.success)!=="false"){ msg.className="form-msg ok"; msg.textContent="You're on the list, "+name.split(" ")[0]+"! See you by the fire."; form.reset(); }
-      else throw new Error((res.j&&res.j.message)||"failed");
-    })
-    .catch(function(){ msg.className="form-msg err"; msg.innerHTML='Hmm, that didn\'t go through. Email us at <a href="mailto:firesidechats5@gmail.com?subject=Add%20me%20to%20the%20list">firesidechats5@gmail.com</a> and we\'ll add you.'; })
-    .then(function(){ btn.disabled=false; btn.textContent="Count me in"; });
+    .then(function(res){ clearTimeout(timer); if(res.ok && String(res.j.success)!=="false") ok(); else fail(); })
+    .catch(function(){ clearTimeout(timer); fail(); });
   });
 })();
