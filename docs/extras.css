@@ -72,3 +72,32 @@
 .links .nav-cta:hover{background:#d9541a}
 .intro a,.footer p:not(.f-follow) a,.fine a{text-decoration:underline;text-underline-offset:3px}
 .intro a{color:var(--ember2)}
+
+/* ---- Gallery tab in the main nav ---- */
+.links a.nav-gal{color:var(--gold)}
+.links a.nav-gal:hover{color:var(--ember2)}
+@media (max-width:720px){
+  .nav .links a.nav-gal{display:inline-flex;align-items:center;padding:8px 11px;border:1px solid rgba(242,182,70,.55);border-radius:999px;font-size:.76rem;white-space:nowrap}
+  .nav .links{gap:8px}
+  .nav .brand{gap:7px}
+  .nav .brand span{white-space:nowrap}
+  .links .nav-cta{white-space:nowrap}
+}
+@media (max-width:440px){
+  .nav{padding-left:14px;padding-right:14px}
+  .nav .brand span{font-size:1.05rem;letter-spacing:.04em}
+  .nav .links{gap:6px}
+  .nav .links a.nav-gal{padding:8px 9px;font-size:.72rem}
+  .links .nav-cta{padding:9px 10px;font-size:.74rem}
+}
+@media (max-width:380px){
+  .nav{padding-left:12px;padding-right:12px}
+  .nav .brand span{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .nav .links a.nav-gal{padding:8px 10px;font-size:.74rem}
+  .links .nav-cta{padding:9px 11px;font-size:.76rem}
+}
+@media (min-width:721px) and (max-width:1000px){
+  .links{gap:14px}
+  .nav .links .nav-cta,.nav .links a.nav-ig{padding-left:12px;padding-right:12px}
+  .nav{padding-left:18px;padding-right:18px}
+}
