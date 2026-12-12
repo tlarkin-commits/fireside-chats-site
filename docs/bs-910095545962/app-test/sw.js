@@ -1,5 +1,5 @@
 /* Fireside Chats Band app service worker. Scope = this folder ONLY (never / , /showtime , /board). Bump VERSION to roll out an update. */
-var VERSION = "v3";
+var VERSION = "v4";
 var CACHE = "fc-band-" + VERSION;
 var SHELL = [
   "./", "./board/", "./admin/", "./songbook/", "./app.css", "./app.js",
