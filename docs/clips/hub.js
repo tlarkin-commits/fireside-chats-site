@@ -486,8 +486,14 @@
       // resuming: ask the server how much it has
       try {
         var ss = await call({ action: "status", uploadId: item.uploadId });
-        if (ss.ok && ss.done) { item.offset = file.size; return ss; }
-        if (ss.ok) item.offset = ss.received;
+        if (ss.ok && ss.done && ss.fileId) { item.offset = file.size; return ss; }
+        if (ss.ok && ss.done) return confirmDone(item, ss);   // done claimed without a file id: re-check
+        if (ss.ok && typeof ss.received === "number" && ss.received >= file.size) {
+          // Server has every byte but hasn't confirmed the file was saved: verify, never assume.
+          item.offset = file.size;
+          return confirmDone(item, null);
+        }
+        if (ss.ok && typeof ss.received === "number") item.offset = ss.received;
         else if (ss.expired) { item.uploadId = null; return uploadOne(item); }
       } catch (e) {}
     }
@@ -499,8 +505,14 @@
       var attempt = 0, res = null;
       while (true) {
         try {
+          var before = item.offset;
           res = await call({ action: "chunk", uploadId: item.uploadId, offset: item.offset, data: b64 });
-          if (res.ok) break;
+          if (res.ok) {
+            // A good reply must move us forward (or confirm the file is saved with an id).
+            var advanced = typeof res.received === "number" && isFinite(res.received) && res.received > before;
+            if (!advanced && !(res.done && res.fileId)) throw new Error("The server didn't confirm that part of the upload.");
+            break;
+          }
           if (res.expired) { item.uploadId = null; item.offset = 0; return uploadOne(item); }
           if (typeof res.expectedOffset === "number") { item.offset = res.expectedOffset; res = null; break; }
           throw new Error(res.error || "Upload failed.");
@@ -519,12 +531,26 @@
         }
       }
       if (res && res.ok) {
-        item.offset = res.received;
-        if (res.done) finalRes = res;
+        if (typeof res.received === "number" && isFinite(res.received)) item.offset = res.received;
+        else if (!(res.done && res.fileId)) break;   // can't trust the position: stop and verify
+        if (res.done) { finalRes = res; if (res.fileId) item.offset = file.size; }
       }
+      if (!res && item.offset >= file.size) break;
       setState(item, Math.round((item.offset / file.size) * 100) + "%", (item.offset / file.size) * 100);
     }
-    return finalRes || { ok: true, done: true };
+    return confirmDone(item, finalRes);
+  }
+
+  // Only report success when the server confirms the file was saved and gives its Drive file id.
+  async function confirmDone(item, finalRes) {
+    if (finalRes && finalRes.done && finalRes.fileId) return finalRes;
+    if (item.uploadId) {
+      try {
+        var cs = await call({ action: "status", uploadId: item.uploadId });
+        if (cs && cs.ok && cs.done && cs.fileId) return cs;
+      } catch (e) {}
+    }
+    throw new Error("Upload didn't finish. Please try again.");
   }
 
   async function runQueue() {
@@ -535,6 +561,7 @@
       var item = queue.shift();
       try {
         var r = await uploadOne(item);
+        if (!r || !r.done || !r.fileId) throw new Error("Upload didn't finish. Please try again.");
         setState(item, "Sent ✓", 100, "done");
         batchDone++;
         if (r && r.fileId) lastFileId = r.fileId;
@@ -556,7 +583,7 @@
     }
     active = false;
     window.removeEventListener("beforeunload", beforeUnload);
-    if (batchDone > 0) {
+    if (batchDone > 0 && lastFileId) {
       msg.className = "msg ok";
       msg.textContent = batchDone === 1 ? "Got it. Thanks for sharing!" : "Got all " + batchDone + ". Thanks for sharing!";
       var who = fanInfo();
