@@ -375,6 +375,20 @@
       <h2 id="follow-h">Follow along</h2>
       <p class="blurb">Show clips, upcoming dates, and the occasional bad decision. Hit follow so you don't miss the next one.</p>
       <a class="btn btn-ig btn-xl" href="https://www.instagram.com/firesidechatsband/" target="_blank" rel="noopener"><svg class="ig" aria-hidden="true" focusable="false"><use href="#ig-logo"/></svg> Follow @firesidechatsband</a>
+      <p class="getlist" style="margin-top:12px"><a class="btn btn-ghost btn-xl" id="gal-link" href="/gallery/">See tonight's photos</a></p>
+      <script>
+      // Gallery link carries the current show; no show (or "general") follows tonight's show, same as the rest of the hub.
+      (function () {
+        var a = document.getElementById("gal-link"); if (!a) return;
+        function set() {
+          var raw = ""; try { raw = String(new URLSearchParams(location.search).get("show") || "").trim().slice(0, 80).replace(/[^A-Za-z0-9._\- ]/g, ""); } catch (e) {}
+          var show = window.fcResolveShow ? window.fcResolveShow(raw) : ((!raw || raw.toLowerCase() === "general") ? "shamrock-2026-12-12" : raw);
+          a.href = "/gallery/?show=" + encodeURIComponent(show);
+        }
+        set(); a.addEventListener("click", set);
+        document.addEventListener("DOMContentLoaded", set); window.addEventListener("load", set);
+      })();
+      </script>
     </section>
 
     <!-- 5. Next shows -->
