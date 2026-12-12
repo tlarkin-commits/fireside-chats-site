@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gallery picks (test) | Band HQ</title>
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0908">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+[hidden]{display:none!important}
+@font-face{font-family:"Bebas Neue";src:url("/fonts/BebasNeue-normal-400.woff2") format("woff2");font-display:swap}
+@font-face{font-family:Inter;src:url("/fonts/Inter-var.woff2") format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b0908;color:#f6ece2;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:calc(env(safe-area-inset-top) + 14px) 14px 90px;max-width:820px;margin:0 auto}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+h1{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:clamp(2.2rem,9vw,3.2rem);letter-spacing:.04em;margin:0;line-height:1}
+h1 span{color:#f2b646}
+.sub{color:#bfae9f;font-size:.9rem;margin:4px 0 12px}
+.chip{font:inherit;font-size:.8rem;font-weight:700;color:#f6ece2;background:#1e1714;border:1px solid rgba(246,236,226,.25);border-radius:999px;padding:7px 12px;cursor:pointer}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.pill{font:inherit;font-weight:700;font-size:.9rem;color:#f6ece2;background:#1e1714;border:1px solid rgba(246,236,226,.25);border-radius:999px;padding:10px 14px;cursor:pointer}
+.pill[aria-pressed="true"]{background:linear-gradient(135deg,#f2b646,#e8642a);color:#1a0f0a;border-color:transparent}
+.sp{flex:1}
+a.open{color:#ff8a3d;font-weight:700;font-size:.9rem;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:#1a1411;border:1px solid rgba(255,236,214,.10);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card.on{border-color:#7fd69b;box-shadow:0 0 0 2px rgba(127,214,155,.35)}
+.ph{position:relative;aspect-ratio:1/1;background:#231b17}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .none{position:absolute;inset:0;display:grid;place-items:center;color:#7d6e62;font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.ph .vid{position:absolute;left:8px;top:8px;background:rgba(11,9,8,.8);color:#fff;font-size:.72rem;font-weight:800;letter-spacing:.06em;border-radius:999px;padding:3px 8px}
+.ph .ok{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;background:#7fd69b;color:#0b0908;display:none;place-items:center;font-weight:900}
+.card.on .ph .ok{display:grid}
+.act{font:inherit;font-family:"Bebas Neue",Impact,sans-serif;font-size:1.45rem;letter-spacing:.06em;border:0;padding:12px 8px 10px;cursor:pointer;color:#1a0f0a;background:linear-gradient(135deg,#f2b646,#e8642a)}
+.card.on .act{background:#241c18;color:#bfae9f}
+.act[disabled]{opacity:.55;cursor:wait}
+.empty{color:#bfae9f;text-align:center;padding:40px 10px;border:1px dashed rgba(246,236,226,.18);border-radius:14px}
+.err{color:#ff8f7a;font-weight:600}
+.keyform{display:grid;gap:10px;margin:20px 0;padding:16px;border:1px solid rgba(246,236,226,.18);border-radius:14px;background:#1a1411}
+.keyform input{font:inherit;font-size:16px;padding:14px;border-radius:10px;border:1px solid rgba(246,236,226,.2);background:#0f0c0b;color:#f6ece2}
+.keyform button{font:inherit;font-weight:800;padding:14px;border-radius:999px;border:0;background:linear-gradient(135deg,#f2b646,#e8642a);color:#1a0f0a}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:#f6ece2;color:#0b0908;font-weight:700;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.6);display:none;max-width:92vw;text-align:center}
+#toast.on{display:block}
+</style>
+</head>
+<body>
+<header>
+  <h1>Gallery <span>Picks</span></h1>
+  <button type="button" class="chip" id="show-chip"></button>
+</header>
+<p class="sub" id="sub">Nothing goes public until you tap Approve. Approved shots land on the fan gallery page.</p>
+<div class="bar" id="bar" hidden>
+  <button type="button" class="pill" data-f="pending" aria-pressed="true">To review <b id="n-pending"></b></button>
+  <button type="button" class="pill" data-f="approved" aria-pressed="false">Approved <b id="n-approved"></b></button>
+  <button type="button" class="pill" data-f="all" aria-pressed="false">All <b id="n-all"></b></button>
+  <span class="sp"></span>
+  <a class="open" id="open-gal" href="/gallery" target="_blank" rel="noopener">Open gallery &rsaquo;</a>
+</div>
+<div id="keyhost"></div>
+<p class="err" id="err" hidden></p>
+<div class="grid" id="grid"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* TEST approve UI (FCB-31). Paste the NEW test deployment's /exec into FC_TEST_EXEC or open with ?ep=<deployment id>. */
+var FC_TEST_EXEC = "";
+var FC_LIVE_EXEC = "https://script.google.com/macros/s/AKfycbw6AMK3B83v71-Tm1PTsu7wUVkOd9XBDLQPM3J8cczeMX-7WF2hWsb57YL_5fBe7O5C/exec";
+</script>
+<script src="/clips/songs.js"></script>
+<script>
+(function () {
+  "use strict";
+  var KEYN = "fc.app.key.v1", SHOWN = "fc.app.show.v1";   // same storage as the band app, so one key works everywhere
+  function g(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+  function s(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+  // #k=<key> on first open goes into localStorage and out of the URL
+  (function () {
+    var h = location.hash.replace(/^#/, ""); if (!h) return;
+    var p; try { p = new URLSearchParams(h); } catch (e) { return; }
+    var k = p.get("k"); if (!k) return;
+    s(KEYN, k); p.delete("k");
+    try { history.replaceState(null, "", location.pathname + location.search + (p.toString() ? "#" + p.toString() : "")); } catch (e) {}
+  })();
+  var q = new URLSearchParams(location.search);
+  var ep = q.get("ep") || "";
+  var EP = /^AKfycb[A-Za-z0-9_-]{20,}$/.test(ep) ? "https://script.google.com/macros/s/" + ep + "/exec" : (FC_TEST_EXEC || FC_LIVE_EXEC);
+  function cleanShow(x) { return String(x || "").trim().slice(0, 80).replace(/[^A-Za-z0-9._\- ]/g, ""); }
+  var raw = cleanShow(q.get("show")) || g(SHOWN);
+  var SHOW = window.fcResolveShow ? window.fcResolveShow(raw) : (raw || "general");
+  var KEY = g(KEYN);
+  var $ = function (id) { return document.getElementById(id); };
+  var items = [], filter = "pending";
+
+  $("show-chip").textContent = "Show: " + SHOW;
+  $("show-chip").addEventListener("click", function () {
+    var v = window.prompt("Which show? (e.g. smoketest-gallery)", raw || SHOW);
+    if (v === null) return;
+    v = cleanShow(v); var u = new URLSearchParams(location.search); if (v) u.set("show", v); else u.delete("show");
+    location.search = u.toString();
+  });
+  $("open-gal").href = "/gallery?show=" + encodeURIComponent(SHOW) + (ep ? "&ep=" + encodeURIComponent(ep) : "");
+
+  function toast(m) { var t = $("toast"); t.textContent = m; t.className = "on"; clearTimeout(t._t); t._t = setTimeout(function () { t.className = ""; }, 2600); }
+  function err(m) { var e = $("err"); e.textContent = m || ""; e.hidden = !m; }
+  function api(params) {
+    var u = EP + "?" + new URLSearchParams(Object.assign({ show: SHOW, key: KEY }, params)).toString();
+    return fetch(u, { redirect: "follow", cache: "no-store" }).then(function (r) { return r.json(); });
+  }
+  function keyForm(msg) {
+    var host = $("keyhost"); if (host.firstChild) return;
+    var f = document.createElement("form"); f.className = "keyform";
+    f.innerHTML = '<div class="msg"></div><input type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste the band key" aria-label="Band key"><button type="submit">Save key</button>';
+    f.querySelector(".msg").textContent = msg;
+    f.addEventListener("submit", function (e) { e.preventDefault(); var v = f.querySelector("input").value.trim(); if (!v) return; s(KEYN, v); location.reload(); });
+    host.appendChild(f);
+  }
+
+  function load() {
+    if (!KEY) { keyForm("Paste the band key once. It stays on this phone."); return; }
+    api({ action: "gallery_admin" }).then(function (res) {
+      if (!res || !res.ok) {
+        if (res && res.error === "Nope.") { s(KEYN, ""); keyForm("That key didn't work. Paste it again."); return; }
+        err(res && res.error ? res.error : "This script doesn't have the gallery yet. Point the page at the test deployment.");
+        return;
+      }
+      err(""); items = res.items || []; $("bar").hidden = false; draw();
+    }).catch(function () { err("Couldn't reach the server. Pull down or reload to try again."); });
+  }
+
+  function fmtDur(sec) { if (sec == null) return "VIDEO"; var m = Math.floor(sec / 60), r = sec % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
+  function draw() {
+    var nA = items.filter(function (x) { return x.approved; }).length;
+    $("n-pending").textContent = items.length - nA; $("n-approved").textContent = nA; $("n-all").textContent = items.length;
+    var list = items.filter(function (x) { return filter === "all" ? true : filter === "approved" ? x.approved : !x.approved; });
+    var grid = $("grid"); grid.innerHTML = "";
+    if (!list.length) {
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1"></div>';
+      grid.firstChild.textContent = filter === "approved" ? "Nothing approved yet. The gallery shows a \"coming soon\" note until you pick some." : filter === "pending" && items.length ? "All caught up." : "No uploads for this show yet.";
+      return;
+    }
+    list.forEach(function (x) {
+      var c = document.createElement("div"); c.className = "card" + (x.approved ? " on" : "");
+      var ph = document.createElement("div"); ph.className = "ph";
+      if (x.thumb) { var im = document.createElement("img"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.referrerPolicy = "no-referrer"; im.src = x.thumb; im.onerror = function () { im.remove(); }; ph.appendChild(im); }
+      var none = document.createElement("div"); none.className = "none"; none.textContent = "Processing"; ph.insertBefore(none, ph.firstChild);
+      if (x.kind === "video") { var v = document.createElement("span"); v.className = "vid"; v.textContent = "▶ " + fmtDur(x.durationSec); ph.appendChild(v); }
+      var ok = document.createElement("span"); ok.className = "ok"; ok.textContent = "✓"; ph.appendChild(ok);
+      var b = document.createElement("button"); b.type = "button"; b.className = "act"; b.textContent = x.approved ? "Remove" : "Approve";
+      b.addEventListener("click", function () { toggle(x, b); });
+      c.appendChild(ph); c.appendChild(b); $("grid").appendChild(c);
+    });
+  }
+  function toggle(x, b) {
+    var on = !x.approved; b.disabled = true; b.textContent = on ? "Approving…" : "Removing…";
+    api({ action: "gallery_approve", id: x.id, on: on ? "1" : "0" }).then(function (res) {
+      if (!res || !res.ok) throw new Error(res && res.error || "Didn't save.");
+      x.approved = !!res.approved; toast(x.approved ? "Approved. It's on the gallery." : "Removed from the gallery."); draw();
+    }).catch(function (e) { b.disabled = false; b.textContent = x.approved ? "Remove" : "Approve"; toast(e.message || "Didn't save. Try again."); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".pill"), function (p) {
+    p.addEventListener("click", function () {
+      filter = p.getAttribute("data-f");
+      Array.prototype.forEach.call(document.querySelectorAll(".pill"), function (o) { o.setAttribute("aria-pressed", String(o === p)); });
+      draw();
+    });
+  });
+  // pull-to-refresh
+  var y0 = null;
+  document.addEventListener("touchstart", function (e) { y0 = window.scrollY <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+  document.addEventListener("touchend", function (e) { if (y0 != null && e.changedTouches[0].clientY - y0 > 90) load(); y0 = null; }, { passive: true });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+  load();
+})();
+</script>
+</body>
+</html>
