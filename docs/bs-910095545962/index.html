@@ -239,11 +239,13 @@ li.song .artist{font-size:.82rem;font-weight:500}
     return Promise.all([getAdmin(SHOW), wantGeneral ? getAdmin("general") : Promise.resolve(null)])
       .then(function (both) {
         var res = both[0], gen = both[1];
-        if (res && res.ok && gen && gen.ok) {
+        // Backend already maps "general" to the active show: skip the merge when both answers are the same show (it would list every item twice).
+        if (res && res.ok && gen && gen.ok && gen.show !== res.show) {
           var near = function (r) { return window.fcNearShowDay(r.timestamp, SHOW); };
+          var dupe = function (list, f) { var h = {}; list.forEach(function (r) { h[f(r)] = true; }); return function (r) { return !h[f(r)]; }; };
           var tag = function (r) { var c = {}; for (var k in r) c[k] = r[k]; c.general = true; return c; };
-          res.requests = (res.requests || []).concat((gen.requests || []).filter(near).map(tag));
-          res.shoutouts = (res.shoutouts || []).concat((gen.shoutouts || []).filter(near).map(tag));
+          res.requests = (res.requests || []).concat((gen.requests || []).filter(near).filter(dupe(res.requests || [], function (r) { return r.timestamp + "|" + r.song + "|" + r.name; })).map(tag));
+          res.shoutouts = (res.shoutouts || []).concat((gen.shoutouts || []).filter(near).filter(dupe(res.shoutouts || [], function (r) { return r.timestamp + "|" + r.occasion + "|" + r.name; })).map(tag));
           var byNew = function (x, y) { return (Date.parse(y.timestamp) || 0) - (Date.parse(x.timestamp) || 0); };
           res.requests.sort(byNew); res.shoutouts.sort(byNew);
           res.generalCount = res.requests.filter(function (r) { return r.general; }).length + res.shoutouts.filter(function (r) { return r.general; }).length;

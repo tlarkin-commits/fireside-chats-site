@@ -147,9 +147,12 @@ li.req.shout.new{animation:flashg 6s ease-out 1}
     return Promise.all([getFeed(SHOW), wantGeneral ? getFeed("general") : Promise.resolve(null)])
       .then(function (both) {
         var res = both[0], gen = both[1];
-        if (res && res.ok && Array.isArray(res.requests) && gen && gen.ok && Array.isArray(gen.requests)) {
+        // The backend already resolves "general" to the active show, so for a dated show that second answer is the same rows. Only merge when it is a different show.
+        if (res && res.ok && Array.isArray(res.requests) && gen && gen.ok && Array.isArray(gen.requests) && gen.show !== res.show) {
           var extra = gen.requests.filter(function (r) { return window.fcNearShowDay(r.timestamp, SHOW); })
             .map(function (r) { var c = {}; for (var k in r) c[k] = r[k]; c.general = true; return c; });
+          var have = {}; res.requests.forEach(function (r) { have[keyOf(r)] = true; });
+          extra = extra.filter(function (r) { return !have[keyOf(r)]; });
           res = { ok: true, requests: res.requests.concat(extra), cutoff: res.cutoff, done: res.done };
         }
         return res;
