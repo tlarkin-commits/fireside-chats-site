@@ -10,7 +10,7 @@
   var voteMsg = document.getElementById("vote-msg");
 
   var params = new URLSearchParams(location.search);
-  var SHOW = String(params.get("show") || "").trim().slice(0, 80).replace(/[^A-Za-z0-9._\- ]/g, "") || "general";
+  var SHOW = window.fcResolveShow ? window.fcResolveShow(params.get("show")) : (String(params.get("show") || "").trim().slice(0, 80).replace(/[^A-Za-z0-9._\- ]/g, "") || "general");
   var EP = window.FC_UPLOAD_ENDPOINT || "";
   var ready = /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(EP);
   var LS_KEY = "fc_votes_" + SHOW;      // songs currently voted on this phone
@@ -34,6 +34,8 @@
     g.songs.forEach(function (song) {
       var li = document.createElement("li"); li.className = "sl-item";
       var t = document.createElement("span"); t.className = "sl-title"; t.textContent = song;
+      var art = window.firesideArtist ? window.firesideArtist(song) : "";
+      if (art) { var ae = document.createElement("span"); ae.className = "sl-artist"; ae.textContent = " \u2013 " + art; t.appendChild(ae); }
       var b = document.createElement("button"); b.type = "button"; b.className = "vote-btn";
       b.setAttribute("aria-label", "Vote for " + song);
       b.innerHTML = '<span class="lbl">Vote</span><span class="cnt"></span>';
@@ -72,7 +74,7 @@
     boardEmpty.hidden = true;
     var max = rows[0].votes;
     boardList.innerHTML = rows.map(function (r) {
-      return '<li><div class="board-song"><span class="board-name">' + esc(r.song) + '</span>' +
+      return (function () { var a = window.firesideArtist ? window.firesideArtist(r.song) : ""; return '<li><div class="board-song"><span class="board-name">' + esc(r.song) + (a ? '<span class="sl-artist"> \u2013 ' + esc(a) + '</span>' : '') + '</span>'; })() +
         '<span class="board-bar"><i style="width:' + Math.round((r.votes / max) * 100) + '%"></i></span></div>' +
         '<span class="board-votes">' + r.votes + (r.votes === 1 ? " vote" : " votes") + '</span></li>';
     }).join("");

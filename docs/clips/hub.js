@@ -24,7 +24,7 @@
   }
 
   var params = new URLSearchParams(location.search);
-  var SHOW = clean(params.get("show"), 80).replace(/[^A-Za-z0-9._\- ]/g, "") || "general";
+  var SHOW = window.fcResolveShow ? window.fcResolveShow(params.get("show")) : (clean(params.get("show"), 80).replace(/[^A-Za-z0-9._\- ]/g, "") || "general");
 
   function store(kind) {
     try { return window[kind]; } catch (e) { return null; }
@@ -190,21 +190,36 @@
   // ---- 2. Request a song ----
   var pick = document.getElementById("song-pick");
   (window.FIRESIDE_SONGS || []).forEach(function (s) {
-    var o = document.createElement("option"); o.value = s; o.textContent = s; pick.appendChild(o);
+    var o = document.createElement("option"); o.value = s;
+    var art = window.firesideArtist ? window.firesideArtist(s) : "";
+    o.textContent = art ? s + " \u2013 " + art : s;   // value stays the bare title, so stored requests are unchanged
+    pick.appendChild(o);
   });
   var other = document.getElementById("song-other");
-  pick.addEventListener("change", function () { if (pick.value) other.value = ""; });
-  other.addEventListener("input", function () { if (other.value) pick.value = ""; });
+  var otherWrap = document.getElementById("song-other-wrap");
+  var WRITE_IN = "__writein__";
+  if (pick) {
+    var wo = document.createElement("option"); wo.value = WRITE_IN; wo.textContent = "Something else\u2026";
+    pick.appendChild(wo);
+  }
+  function syncWriteIn(focus) {
+    var on = pick.value === WRITE_IN;
+    if (otherWrap) otherWrap.hidden = !on;
+    if (!on) other.value = "";
+    if (on && focus) other.focus();
+  }
+  pick.addEventListener("change", function () { syncWriteIn(true); });
+  function writeInText() { return clean(other.value, 80).replace(/\s+/g, " ").trim(); }
 
   var reqForm = document.getElementById("request-form");
   var reqMsg = document.getElementById("request-msg");
   reqForm.addEventListener("submit", function (e) {
     e.preventDefault();
     if (reqForm.website && reqForm.website.value) return;
-    var song = clean(other.value, 120) || clean(pick.value, 120);
+    var song = pick.value === WRITE_IN ? writeInText() : clean(pick.value, 120);
     if (!song) {
       reqMsg.className = "msg err";
-      reqMsg.textContent = "Pick a song or type one in first.";
+      reqMsg.textContent = pick.value === WRITE_IN ? "Write in your song first." : "Pick a song first.";
       return;
     }
     var f = fan();
@@ -214,6 +229,7 @@
     reqMsg.className = "msg";
     reqMsg.textContent = "";
     pick.value = ""; other.value = "";
+    if (otherWrap) otherWrap.hidden = true;
     if (window.FC_burnRequest) window.FC_burnRequest(song, reqMsg);
     else { reqMsg.className = "msg ok"; reqMsg.textContent = "Request sent: " + song + ". We'll see what we can do."; }
   });
@@ -293,7 +309,7 @@
   var RETRIES = 4;
 
   var params = new URLSearchParams(location.search);
-  var SHOW = String(params.get("show") || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 80).replace(/[^A-Za-z0-9._\- ]/g, "") || "general";
+  var SHOW = window.fcResolveShow ? window.fcResolveShow(params.get("show")) : (String(params.get("show") || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 80).replace(/[^A-Za-z0-9._\- ]/g, "") || "general");
 
   function ready() { return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(window.FC_UPLOAD_ENDPOINT); }
 

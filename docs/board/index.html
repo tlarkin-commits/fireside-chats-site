@@ -27,11 +27,15 @@ li.req:first-child{border-color:rgba(242,182,70,.45)}
 .song{font-family:"Bebas Neue",Impact,sans-serif;font-size:clamp(2rem,7vw,3.4rem);line-height:1.02;letter-spacing:.02em;word-break:break-word}
 .meta{grid-column:1 / -1;color:#bfae9f;font-size:clamp(1rem,3.4vw,1.3rem)}
 .meta .who{color:#f2b646;font-weight:700}
+.witag{display:inline-block;margin-top:4px;font-family:Inter,system-ui,sans-serif;font-size:.36em;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:#ff8a3d;border:1px solid rgba(255,138,61,.6);border-radius:999px;padding:2px 9px}
+li.req.writein{border-style:dashed}
+.song .artist{display:block;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:.42em;letter-spacing:.04em;color:#bfae9f;margin-top:2px}
 .age{font-size:clamp(1rem,3.2vw,1.25rem);color:#bfae9f;white-space:nowrap;text-align:right}
 li.req.new{animation:flash 6s ease-out 1;border-color:#ff8a3d}
 @keyframes flash{0%{background:#e8642a;box-shadow:0 0 0 4px rgba(255,138,61,.5)}30%{background:#7a3416}100%{background:#1a1411}}
 .empty,.note{padding:26px 16px;border-radius:14px;border:1px dashed rgba(242,182,70,.4);color:#bfae9f;text-align:center;font-size:1.2rem}
 .note{margin-top:12px;font-size:1rem;border-color:rgba(255,143,122,.5);color:#ff8f7a}
+.cleared{margin:-4px 0 12px;color:#bfae9f;font-size:.95rem}
 [hidden]{display:none!important}
 li.req.shout{background:linear-gradient(135deg,#2a1d0c,#1a1411);border:2px solid #f2b646}
 li.req.shout .tag{grid-column:1 / -1;font-size:clamp(.85rem,3vw,1.05rem);letter-spacing:.22em;text-transform:uppercase;font-weight:800;color:#f2b646}
@@ -51,16 +55,18 @@ li.req.shout.new{animation:flashg 6s ease-out 1}
   <button id="wake-btn" type="button" aria-pressed="false">Keep screen awake</button>
   <button id="refresh-btn" type="button">Refresh now</button>
 </div>
+<p class="cleared" id="cleared" hidden></p>
 <ol id="list" aria-live="polite"></ol>
 <p class="empty" id="empty" hidden>Nothing yet. The crowd is being shy.</p>
 <p class="note" id="note" hidden></p>
 
+<script src="/clips/songs.js"></script>
 <script>window.FC_UPLOAD_ENDPOINT = "https://script.google.com/macros/s/AKfycbw6AMK3B83v71-Tm1PTsu7wUVkOd9XBDLQPM3J8cczeMX-7WF2hWsb57YL_5fBe7O5C/exec";</script>
 <script>
 (function () {
   "use strict";
   var params = new URLSearchParams(location.search);
-  var SHOW = String(params.get("show") || "").trim().slice(0, 80).replace(/[^A-Za-z0-9._\- ]/g, "") || "general";
+  var SHOW = window.fcResolveShow ? window.fcResolveShow(params.get("show")) : (String(params.get("show") || "").trim().slice(0, 80).replace(/[^A-Za-z0-9._\- ]/g, "") || "general");
   var EP = window.FC_UPLOAD_ENDPOINT;
   var REFRESH_MS = 15000;
 
@@ -79,6 +85,15 @@ li.req.shout.new{animation:flashg 6s ease-out 1}
   var highlight = {};    // key -> time highlighted
   var soundOn = false, audioCtx = null;
   var wakeLock = null, wantWake = false;
+  var clearedEl = document.getElementById("cleared");
+
+  // "Clear the deck": the backend may send cutoff (ISO time) and done (ids tapped done on the admin panel).
+  // Older backends send neither, and then nothing is filtered.
+  function afterCutoff(r, cutoff) {
+    if (!cutoff) return true;
+    var t = Date.parse(r.timestamp);
+    return isNaN(t) ? false : t > cutoff;
+  }
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function keyOf(r) { return String(r.kind || "") + "|" + String(r.timestamp || "") + "|" + String(r.song || r.occasion || "") + "|" + String(r.name || ""); }
@@ -109,7 +124,9 @@ li.req.shout.new{animation:flashg 6s ease-out 1}
           (r.note ? '<div class="meta">' + esc(r.note) + '</div>' : '') + '</li>';
       }
       var who = firstName(r.name);
-      return '<li class="req' + (isNew ? " new" : "") + '"><div class="song">' + esc(r.song) + '</div>' +
+      var writeIn = window.firesideIsListed ? !window.firesideIsListed(r.song) : false;
+      var art = !writeIn && window.firesideArtist ? window.firesideArtist(r.song) : "";
+      return '<li class="req' + (isNew ? " new" : "") + (writeIn ? " writein" : "") + '"><div class="song">' + esc(r.song) + (writeIn ? '<span class="witag">write-in</span>' : (art ? '<span class="artist">' + esc(art) + '</span>' : '')) + '</div>' +
         '<div class="age">' + esc(ago(r.timestamp)) + '</div>' +
         (who ? '<div class="meta">from <span class="who">' + esc(who) + '</span></div>' : '') + '</li>';
     }).join("");
@@ -120,8 +137,23 @@ li.req.shout.new{animation:flashg 6s ease-out 1}
   function note(msg) { noteEl.hidden = !msg; noteEl.textContent = msg || ""; }
 
   function load() {
-    return fetch(EP + "?action=requests&show=" + encodeURIComponent(SHOW) + "&_=" + Date.now(), { method: "GET", cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : null; })
+    function getFeed(show) {
+      return fetch(EP + "?action=requests&show=" + encodeURIComponent(show) + "&_=" + Date.now(), { method: "GET", cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    }
+    // Also pull "general" rows (fans who opened /showtime with no ?show=) from the show day or the day before.
+    var wantGeneral = SHOW !== "general" && !!window.fcNearShowDay;
+    return Promise.all([getFeed(SHOW), wantGeneral ? getFeed("general") : Promise.resolve(null)])
+      .then(function (both) {
+        var res = both[0], gen = both[1];
+        if (res && res.ok && Array.isArray(res.requests) && gen && gen.ok && Array.isArray(gen.requests)) {
+          var extra = gen.requests.filter(function (r) { return window.fcNearShowDay(r.timestamp, SHOW); })
+            .map(function (r) { var c = {}; for (var k in r) c[k] = r[k]; c.general = true; return c; });
+          res = { ok: true, requests: res.requests.concat(extra), cutoff: res.cutoff, done: res.done };
+        }
+        return res;
+      })
       .then(function (res) {
         if (!res || !res.ok || !Array.isArray(res.requests)) {
           note("The request feed isn't answering yet. If this keeps up, the Apps Script may need its update deployed.");
@@ -130,12 +162,21 @@ li.req.shout.new{animation:flashg 6s ease-out 1}
         }
         note("");
         // Only song, first name and timestamp are used. Anything else in the response is ignored.
+        var cutoff = res.cutoff ? Date.parse(res.cutoff) : 0;
+        if (isNaN(cutoff)) cutoff = 0;
+        var doneSet = {};
+        (Array.isArray(res.done) ? res.done : []).forEach(function (id) { doneSet[String(id)] = true; });
+        if (cutoff) {
+          clearedEl.hidden = false;
+          clearedEl.textContent = "Deck cleared at " + new Date(cutoff).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ". Showing what came in after that.";
+        } else { clearedEl.hidden = true; }
         var next = res.requests.slice(0, 50).map(function (r) {
           if (r.kind === "shoutout") {
             return { kind: "shoutout", name: String(r.name || "").slice(0, 40), occasion: String(r.occasion || "").slice(0, 40), note: String(r.note || "").slice(0, 120), timestamp: String(r.timestamp || "") };
           }
-          return { kind: "request", song: String(r.song || "").slice(0, 120), name: firstName(r.name), timestamp: String(r.timestamp || "") };
-        }).filter(function (r) { return r.kind === "shoutout" ? r.name : r.song; });
+          return { kind: "request", song: String(r.song || "").slice(0, 120), name: firstName(r.name), timestamp: String(r.timestamp || ""), general: !!r.general };
+        }).filter(function (r) { return r.kind === "shoutout" ? r.name : r.song; })
+          .filter(function (r) { return afterCutoff(r, cutoff) && !doneSet[keyOf(r)]; });
         next.sort(function (a, b) { return (Date.parse(b.timestamp) || 0) - (Date.parse(a.timestamp) || 0); });
         var fresh = [];
         if (seen === null) {

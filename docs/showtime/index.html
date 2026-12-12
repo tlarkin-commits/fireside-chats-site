@@ -165,6 +165,7 @@
 .crew-toggle input{width:26px;height:26px;accent-color:var(--ember2);flex:none}
 .ig-field.need label{color:var(--gold)}
 .ig-field.need input{border-color:var(--ember2);box-shadow:0 0 0 4px rgba(232,100,42,.18)}
+.sl-artist{color:var(--soft, #bfae9f);font-weight:500;font-size:.86em}
 </style>
 </head>
 <body>
@@ -187,15 +188,15 @@
     <section class="card" id="request" aria-labelledby="request-h">
       <span class="num">Start here &middot; no email needed</span>
       <h2 id="request-h">Request a song</h2>
-      <p class="blurb">Pick one from our list or type in whatever you're dying to hear, then feed it to the fire. Cashing in your voucher? Tell the band in person too.</p>
+      <p class="blurb">Pick one from our list, or choose "Something else…" and write in whatever you're dying to hear, then feed it to the fire. Cashing in your voucher? Tell the band in person too.</p>
       <form id="request-form" novalidate>
         <div class="field">
           <label for="song-pick">From our list</label>
           <select id="song-pick" name="song-pick"><option value="">Choose a song...</option></select>
         </div>
-        <div class="field">
-          <label for="song-other">Or type a song <span class="opt">(and the artist, if you like)</span></label>
-          <input id="song-other" name="song-other" type="text" maxlength="120" placeholder="Something else entirely">
+        <div class="field" id="song-other-wrap" hidden>
+          <label for="song-other">Your write-in <span class="opt">(the weirder the better)</span></label>
+          <input id="song-other" name="song-other" type="text" maxlength="80" placeholder="Something else entirely">
         </div>
         <div class="field">
           <label for="song-name">Your first name <span class="opt">(optional, so the band knows who asked)</span></label>
