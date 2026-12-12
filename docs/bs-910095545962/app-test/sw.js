@@ -1,10 +1,10 @@
 /* Fireside Chats Band app service worker. Scope = this folder ONLY (never / , /showtime , /board). Bump VERSION to roll out an update. */
-var VERSION = "v4";
+var VERSION = "v5";
 var CACHE = "fc-band-" + VERSION;
 var SHELL = [
-  "./", "./board/", "./admin/", "./songbook/", "./app.css", "./app.js",
-  "./manifest-launcher.webmanifest", "./board/manifest.webmanifest", "./admin/manifest.webmanifest", "./songbook/manifest.webmanifest",
-  "./icons/launcher/icon-192.png", "./icons/board/icon-192.png", "./icons/admin/icon-192.png", "./icons/songbook/icon-192.png",
+  "./", "./board/", "./admin/", "./songbook/", "./gallery/", "./app.css", "./app.js",
+  "./manifest-launcher.webmanifest", "./board/manifest.webmanifest", "./admin/manifest.webmanifest", "./songbook/manifest.webmanifest", "./gallery/manifest.webmanifest",
+  "./icons/launcher/icon-192.png", "./icons/board/icon-192.png", "./icons/admin/icon-192.png", "./icons/songbook/icon-192.png", "./icons/gallery/icon-192.png",
   "/clips/songs.js", "/clips/tonight.js", "/bs-910095545962/tabs.js",
   "/fonts/BebasNeue-normal-400.woff2", "/img/logo.png", "/favicon.svg",
   "/bs-910095545962/songbook/book.enc.json"
