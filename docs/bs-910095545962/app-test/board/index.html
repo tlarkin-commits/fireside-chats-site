@@ -52,6 +52,23 @@ li.req.shout .song{color:#fff3d6}
 li.req.shout .meta{color:#e6d3b3;font-size:clamp(1.05rem,3.6vw,1.4rem)}
 li.req.shout.new{animation:flashg 6s ease-out 1}
 @keyframes flashg{0%{background:#f2b646;box-shadow:0 0 0 4px rgba(242,182,70,.55)}30%{background:#6b4a10}100%{background:#2a1d0c}}
+/* band clear controls (app test board) */
+li.req .clr{grid-column:2;justify-self:end;font:inherit;font-weight:700;font-size:.9rem;color:#bfae9f;background:transparent;border:1px solid rgba(246,236,226,.22);border-radius:999px;padding:0 16px;min-height:44px;min-width:72px;cursor:pointer}
+li.req .clr:active{background:#2a1d0c;color:#f2b646;border-color:rgba(242,182,70,.6)}
+li.req.busy{opacity:.45;pointer-events:none}
+#clear-shouts{border-color:rgba(242,182,70,.5)!important;color:#f2b646!important}
+#clear-shouts[hidden]{display:none}
+#fc-confirm{margin:0 0 14px;padding:14px 16px;border-radius:14px;background:#2a1d0c;border:2px solid #f2b646;color:#fff3d6}
+#fc-confirm p{margin:0 0 12px;font-size:1.05rem;line-height:1.4}
+#fc-confirm div{display:flex;gap:10px}
+#fc-confirm button{flex:1;min-height:48px;font:inherit;font-weight:800;font-size:1rem;border-radius:12px;cursor:pointer}
+#fc-confirm .no{border:1px solid rgba(246,236,226,.3);color:#f6ece2;background:#1e1714}
+#fc-confirm .yes{border:0;color:#1a0f0a;background:linear-gradient(135deg,#f2b646,#e8642a)}
+#fc-undo{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:85;display:flex;align-items:center;gap:12px;background:#2a1d0c;border:2px solid #f2b646;color:#fff3d6;border-radius:16px;padding:10px 10px 10px 18px;font:700 1.05rem Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#fc-undo span{flex:1}
+#fc-undo button{min-height:48px;min-width:96px;font:inherit;font-weight:800;font-size:1.05rem;border:0;border-radius:12px;background:linear-gradient(135deg,#f2b646,#e8642a);color:#1a0f0a;cursor:pointer}
+#fc-keybox{margin:0 0 14px;padding:14px 16px;border-radius:14px;background:#1a1411;border:1px solid rgba(242,182,70,.45);color:#f6ece2}
+#fc-keybox p{margin:0}
 </style>
 </head>
 <body data-fc-page="board">
@@ -65,8 +82,11 @@ li.req.shout.new{animation:flashg 6s ease-out 1}
   <button id="sound-btn" type="button" aria-pressed="false">Turn on chime</button>
   <button id="wake-btn" type="button" aria-pressed="false">Keep screen awake</button>
   <button id="refresh-btn" type="button">Refresh now</button>
+  <button id="clear-shouts" type="button" hidden>Clear all shout-outs</button>
 </div>
 <p class="cleared" id="cleared" hidden></p>
+<div id="fc-keybox" hidden><p>Enter the band key to clear cards from this phone.</p></div>
+<div id="fc-confirm" hidden role="alertdialog" aria-label="Confirm clear all shout-outs"><p id="fc-confirm-text"></p><div><button class="no" id="fc-confirm-no" type="button">Keep them</button><button class="yes" id="fc-confirm-yes" type="button">Yes, clear them</button></div></div>
 <ol id="list" aria-live="polite"></ol>
 <p class="empty" id="empty" hidden>Nothing yet. The crowd is being shy.</p>
 <p class="note" id="note" hidden></p>
@@ -132,6 +152,7 @@ li.req.shout.new{animation:flashg 6s ease-out 1}
         return '<li class="req shout' + (isNew ? " new" : "") + '"><div class="tag">Shout-out &middot; ' + esc(r.occasion) + '</div>' +
           '<div class="song">' + esc(r.name) + '</div>' +
           '<div class="age">' + esc(ago(r.timestamp)) + '</div>' +
+          '<div class="clr-wrap" style="grid-column:2;justify-self:end"><button class="clr" type="button" data-k="' + esc(k) + '" aria-label="Clear this ' + (r.kind === "shoutout" ? "shout-out" : "request") + '">Clear</button></div>' +
           (r.note ? '<div class="meta">' + esc(r.note) + '</div>' : '') + '</li>';
       }
       var who = firstName(r.name);
@@ -139,6 +160,7 @@ li.req.shout.new{animation:flashg 6s ease-out 1}
       var art = !writeIn && window.firesideArtist ? window.firesideArtist(r.song) : "";
       return '<li class="req' + (isNew ? " new" : "") + (writeIn ? " writein" : "") + '"><div class="song">' + esc(r.song) + (writeIn ? '<span class="witag">write-in</span>' : (art ? '<span class="artist">' + esc(art) + '</span>' : '')) + '</div>' +
         '<div class="age">' + esc(ago(r.timestamp)) + '</div>' +
+        '<div class="clr-wrap" style="grid-column:2;justify-self:end"><button class="clr" type="button" data-k="' + esc(k) + '" aria-label="Clear this ' + (r.kind === "shoutout" ? "shout-out" : "request") + '">Clear</button></div>' +
         (who ? '<div class="meta">from <span class="who">' + esc(who) + '</span></div>' : '') + '</li>';
     }).join("");
     emptyEl.hidden = items.length > 0;
@@ -180,17 +202,18 @@ li.req.shout.new{animation:flashg 6s ease-out 1}
         if (isNaN(cutoff)) cutoff = 0;
         var doneSet = {};
         (Array.isArray(res.done) ? res.done : []).forEach(function (id) { doneSet[String(id)] = true; });
+        Object.keys(localDone).forEach(function (id) { if (!doneSet[id]) delete localDone[id]; });   // undone elsewhere: show it again
         if (cutoff) {
           clearedEl.hidden = false;
           clearedEl.textContent = "Deck cleared at " + new Date(cutoff).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ". Showing what came in after that.";
         } else { clearedEl.hidden = true; }
         var next = res.requests.slice(0, 50).map(function (r) {
           if (r.kind === "shoutout") {
-            return { kind: "shoutout", name: String(r.name || "").slice(0, 40), occasion: String(r.occasion || "").slice(0, 40), note: String(r.note || "").slice(0, 120), timestamp: String(r.timestamp || "") };
+            return { kind: "shoutout", _id: keyOf(r), name: String(r.name || "").slice(0, 40), occasion: String(r.occasion || "").slice(0, 40), note: String(r.note || "").slice(0, 120), timestamp: String(r.timestamp || "") };
           }
-          return { kind: "request", song: String(r.song || "").slice(0, 120), name: firstName(r.name), timestamp: String(r.timestamp || ""), general: !!r.general };
+          return { kind: "request", _id: keyOf(r), song: String(r.song || "").slice(0, 120), name: firstName(r.name), timestamp: String(r.timestamp || ""), general: !!r.general };
         }).filter(function (r) { return r.kind === "shoutout" ? r.name : r.song; })
-          .filter(function (r) { return afterCutoff(r, cutoff) && !doneSet[keyOf(r)]; });
+          .filter(function (r) { return afterCutoff(r, cutoff) && !doneSet[keyOf(r)] && !localDone[r._id]; });
         next.sort(function (a, b) { return (Date.parse(b.timestamp) || 0) - (Date.parse(a.timestamp) || 0); });
         var fresh = [];
         if (seen === null) {
@@ -271,9 +294,117 @@ li.req.shout.new{animation:flashg 6s ease-out 1}
     }
   });
 
+
+  // ---- Clear cards from the board (same backend "done" marks the admin panel uses; nothing is deleted) ----
+  // action=done&id=<row id>&on=1 hides one card, on=0 brings it back. The deck-wide action=clear is NOT used here.
+  var localDone = {};   // ids cleared on this phone, hidden until the backend agrees
+  var mutSeq = 0;
+  var undoState = null, undoTimer = null;
+  function bandKey() { return window.fcApp && window.fcApp.key ? window.fcApp.key() : ""; }
+  function deckCall(action, extra) {
+    var k = bandKey();
+    if (!k) return Promise.resolve({ nokey: true });
+    var url = EP + "?action=" + encodeURIComponent(action) + "&show=" + encodeURIComponent(SHOW) + "&key=" + encodeURIComponent(k);
+    Object.keys(extra || {}).forEach(function (n) { url += "&" + n + "=" + encodeURIComponent(extra[n]); });
+    return fetch(url + "&_=" + Date.now(), { method: "GET", cache: "no-store", referrerPolicy: "no-referrer", credentials: "omit" })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function askKey() {
+    var box = document.getElementById("fc-keybox"); box.hidden = false;
+    window.fcApp.mountKeyForm(box, "");
+    box.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+  function undoBox() {
+    var t = document.getElementById("fc-undo");
+    if (!t) { t = document.createElement("div"); t.id = "fc-undo"; t.setAttribute("role", "status");
+      t.innerHTML = '<span id="fc-undo-text"></span><button type="button" id="fc-undo-btn">Undo</button>';
+      document.body.appendChild(t);
+      document.getElementById("fc-undo-btn").addEventListener("click", undoLast);
+    }
+    return t;
+  }
+  function showUndo(msg, ids, ms) {
+    undoState = { ids: ids.slice() };
+    var t = undoBox(); t.hidden = false; document.getElementById("fc-undo-text").textContent = msg;
+    document.getElementById("fc-undo-btn").disabled = false;
+    clearTimeout(undoTimer); undoTimer = setTimeout(function () { t.hidden = true; undoState = null; }, ms || 10000);
+  }
+  function hideUndo() { clearTimeout(undoTimer); var t = document.getElementById("fc-undo"); if (t) t.hidden = true; undoState = null; }
+  function setDone(ids, on) {
+    return Promise.all(ids.map(function (id) { return deckCall("done", { id: id, on: on ? "1" : "0" }); }));
+  }
+  function resultProblem(results) {
+    if (results.some(function (r) { return r && r.nokey; })) return "nokey";
+    if (results.some(function (r) { return r && r.error === "Nope."; })) return "badkey";
+    if (results.some(function (r) { return !r || !r.ok || r.deck !== true; })) return "failed";
+    return "";
+  }
+  function clearIds(ids, label) {
+    if (!ids.length) return;
+    if (!bandKey()) { askKey(); return; }
+    mutSeq++;
+    ids.forEach(function (id) { localDone[id] = true; });
+    items = items.filter(function (r) { return ids.indexOf(r._id) === -1; });
+    render();
+    setDone(ids, true).then(function (results) {
+      var p = resultProblem(results);
+      if (p) {
+        ids.forEach(function (id) { delete localDone[id]; });
+        if (p === "badkey") { window.fcApp.forgetKey(); askKey(); }
+        else if (p === "nokey") askKey();
+        else note("Couldn't clear that. Check the signal and try again.");
+        load(); return;
+      }
+      note("");
+      showUndo(label, ids);
+      load();
+    });
+  }
+  function undoLast() {
+    if (!undoState) return;
+    var ids = undoState.ids; hideUndo(); mutSeq++;
+    ids.forEach(function (id) { delete localDone[id]; });
+    setDone(ids, false).then(function (results) {
+      if (resultProblem(results)) note("Couldn't undo that. Try again from the admin panel.");
+      load();
+    });
+  }
+  listEl.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button.clr") : null;
+    if (!b) return;
+    var k = b.getAttribute("data-k");
+    var r = items.filter(function (x) { return keyOf(x) === k; })[0];
+    if (!r) return;
+    b.closest("li").classList.add("busy");
+    clearIds([r._id], r.kind === "shoutout" ? "Shout-out cleared" : "Request cleared");
+  });
+  var clearShoutsBtn = document.getElementById("clear-shouts");
+  var confirmBox = document.getElementById("fc-confirm");
+  var origRenderShouts = null;
+  clearShoutsBtn.addEventListener("click", function () {
+    var n = items.filter(function (r) { return r.kind === "shoutout"; }).length;
+    if (!n) return;
+    if (!bandKey()) { askKey(); return; }
+    document.getElementById("fc-confirm-text").textContent = "Clear all " + n + " shout-out" + (n === 1 ? "" : "s") + " off the board? Requests stay put, and you can undo it.";
+    confirmBox.hidden = false;
+    confirmBox.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+  document.getElementById("fc-confirm-no").addEventListener("click", function () { confirmBox.hidden = true; });
+  document.getElementById("fc-confirm-yes").addEventListener("click", function () {
+    confirmBox.hidden = true;
+    var ids = items.filter(function (r) { return r.kind === "shoutout"; }).map(function (r) { return r._id; });
+    clearIds(ids, ids.length + (ids.length === 1 ? " shout-out cleared" : " shout-outs cleared"));
+  });
+  var renderBase = render;
+  render = function () {
+    renderBase();
+    clearShoutsBtn.hidden = !items.some(function (r) { return r.kind === "shoutout"; });
+    if (clearShoutsBtn.hidden) confirmBox.hidden = true;
+  };
+
   document.getElementById("refresh-btn").addEventListener("click", load);
   setInterval(function () { if (!document.hidden) load(); }, REFRESH_MS);
-  setInterval(render, 30000); // keep "mins ago" current
+  setInterval(function () { render(); }, 30000); // keep "mins ago" current
   load();
   // Try for the wake lock right away; if the browser wants a tap, the button is there.
   wantWake = true;
