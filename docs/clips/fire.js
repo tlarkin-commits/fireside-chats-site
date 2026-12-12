@@ -159,7 +159,10 @@
   if (reduce) drawStatic(); else start();
 
   var busy = false;
+  var timers = [];
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
   window.FC_burnRequest = function (song, msgEl) {
+    timers.forEach(clearTimeout); timers = [];   // a new slip restarts the burn cleanly
     slipText.textContent = song;
     var done = function () {
       msgEl.className = "msg ok";
@@ -171,20 +174,20 @@
     void slip.offsetWidth;
     if (reduce) {
       slip.classList.add("fade");
-      setTimeout(done, 1200);
+      later(done, 1200);
       return;
     }
     busy = true;
     start();
     slip.classList.add("drop");
-    setTimeout(function () {
+    later(function () {
       slip.classList.remove("drop");
       slip.classList.add("burn");
       intensity = 1.4;
       spawnEmber(18);
     }, 1100);
-    setTimeout(function () { spawnSmoke(10); spawnAsh(22); }, 2100);
-    setTimeout(function () {
+    later(function () { spawnSmoke(10); spawnAsh(22); }, 2100);
+    later(function () {
       slip.classList.remove("burn");
       done();
     }, 2900);

@@ -51,6 +51,44 @@
     }).then(function (r) { return r.json(); });
   }
 
+  // Form posts are fire-and-forget (no-cors). When the phone has no signal the fetch rejects,
+  // so those rows wait in a small outbox and go out when the connection is back.
+  var OUTBOX = "fc_outbox";
+  function outboxGet() { var a = getJSON("localStorage", OUTBOX); return Array.isArray(a) ? a : []; }
+  function outboxPut(a) { setJSON("localStorage", OUTBOX, a.slice(-100)); }
+  function formPost(url, bodyStr, queueable) {
+    try {
+      return fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+        body: bodyStr,
+        keepalive: true
+      }).catch(function () {
+        if (queueable) { var q = outboxGet(); q.push({ u: url, b: bodyStr }); outboxPut(q); }
+      });
+    } catch (e) {
+      if (queueable) { var q2 = outboxGet(); q2.push({ u: url, b: bodyStr }); outboxPut(q2); }
+      return Promise.resolve();
+    }
+  }
+  var flushing = false;
+  function flushOutbox() {
+    if (flushing) return;
+    var q = outboxGet();
+    if (!q.length || navigator.onLine === false) return;
+    flushing = true;
+    outboxPut([]);
+    q.reduce(function (chain, it) {
+      return chain.then(function () { return formPost(it.u, it.b, true); });
+    }, Promise.resolve()).then(function () { flushing = false; }, function () { flushing = false; });
+  }
+  window.FC_formPost = formPost;
+  window.addEventListener("online", flushOutbox);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) flushOutbox(); });
+  setInterval(flushOutbox, 20000);
+  setTimeout(flushOutbox, 1500);
+
   function send(type, data) {
     var body = new URLSearchParams();
     body.set(FIELDS.type, type);
@@ -59,15 +97,7 @@
     ["email", "name", "song"].forEach(function (k) {
       if (data && data[k]) body.set(FIELDS[k], data[k]);
     });
-    try {
-      return fetch(FORM_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-        body: body.toString(),
-        keepalive: true
-      }).catch(function () {});
-    } catch (e) { return Promise.resolve(); }
+    return formPost(FORM_URL, body.toString(), type !== "scan");
   }
 
   // ---- scan ping, once per session per show ----
@@ -213,10 +243,12 @@
 
   var reqForm = document.getElementById("request-form");
   var reqMsg = document.getElementById("request-msg");
+  var lastReqAt = 0;
   reqForm.addEventListener("submit", function (e) {
     e.preventDefault();
     if (reqForm.website && reqForm.website.value) return;
     var song = pick.value === WRITE_IN ? writeInText() : clean(pick.value, 120);
+    if (!song && Date.now() - lastReqAt < 4000) return;   // double-tap right after a send: keep the fire going, no error
     if (!song) {
       reqMsg.className = "msg err";
       reqMsg.textContent = pick.value === WRITE_IN ? "Write in your song first." : "Pick a song first.";
@@ -225,6 +257,7 @@
     var f = fan();
     var nmEl = document.getElementById("song-name");
     var reqName = (nmEl && clean(nmEl.value, 40)) || f.name || "";
+    lastReqAt = Date.now();
     send("request", { song: song, email: f.email || "", name: reqName });
     reqMsg.className = "msg";
     reqMsg.textContent = "";
@@ -241,7 +274,7 @@
     var shoutNote = document.getElementById("shout-note");
     var shoutCount = document.getElementById("shout-count");
     var shoutMsg = document.getElementById("shout-msg");
-    var shoutBusy = false;
+    var lastShoutKey = "", lastShoutAt = 0;
     shoutNote.addEventListener("input", function () { shoutCount.textContent = String(shoutNote.value.length); });
     document.getElementById("shout-name").addEventListener("input", function () { if (shoutMsg.className.indexOf("err") !== -1) { shoutMsg.className = "msg"; shoutMsg.textContent = ""; } });
     shoutForm.addEventListener("submit", function (e) {
@@ -250,15 +283,16 @@
       var who = clean(document.getElementById("shout-name").value, 40);
       var occasion = clean(document.getElementById("shout-occasion").value, 30) || "Other";
       var note = clean(shoutNote.value, 120);
+      if (!who && Date.now() - lastShoutAt < 4000) return;   // double-tap right after a send: keep the success message
       if (!who) {
         shoutMsg.className = "msg err";
         shoutMsg.textContent = "Who's it for? Even a first name will do.";
         document.getElementById("shout-name").focus();
         return;
       }
-      if (shoutBusy) return;
-      shoutBusy = true;
-      setTimeout(function () { shoutBusy = false; }, 4000);
+      var shoutKey = who + "|" + occasion + "|" + note;
+      if (shoutKey === lastShoutKey && Date.now() - lastShoutAt < 4000) return;   // same shout-out tapped twice
+      lastShoutKey = shoutKey; lastShoutAt = Date.now();
       send("shoutout", { name: who, song: occasion + (note ? ": " + note : "") });
       shoutForm.reset();
       shoutCount.textContent = "0";
@@ -355,9 +389,7 @@
     body.set(FIELDS2.show, SHOW);
     body.set(FIELDS2.page, location.pathname);
     body.set(FIELDS2.name, "@" + handle);
-    try {
-      fetch(FORM_URL2, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" }, body: body.toString(), keepalive: true }).catch(function () {});
-    } catch (e) {}
+    if (window.FC_formPost) window.FC_formPost(FORM_URL2, body.toString(), true);
   }
   function crewState() {
     var on = !!(photog && photog.checked);
@@ -456,6 +488,13 @@
   var totalAdded = 0;
   var batchDone = 0;
   var lastFileId = "";
+  var skipNote = "";
+  function friendly(err) {
+    var m = (err && err.message) || "";
+    if (!m) return "Something went wrong.";
+    if (/failed to fetch|load failed|networkerror|network error|not valid json|unexpected token|unexpected end/i.test(m)) return "Couldn't reach the server. Tap Try again.";
+    return m;
+  }
 
   function addRow(item) {
     var li = document.createElement("li");
@@ -570,7 +609,7 @@
         setState(item, "Failed", null, "error");
         var p = document.createElement("p");
         p.className = "up-err";
-        p.textContent = (err && err.message) || "Something went wrong.";
+        p.textContent = friendly(err);
         item.el.appendChild(p);
         var btn = document.createElement("button");
         btn.type = "button"; btn.className = "up-retry"; btn.textContent = "Try again";
@@ -582,10 +621,12 @@
       }
     }
     active = false;
+    totalAdded = 0;   // the 20-file cap is per batch ("at a time"), so the next batch starts fresh
     window.removeEventListener("beforeunload", beforeUnload);
     if (batchDone > 0 && lastFileId) {
       msg.className = "msg ok";
-      msg.textContent = batchDone === 1 ? "Got it. Thanks for sharing!" : "Got all " + batchDone + ". Thanks for sharing!";
+      msg.textContent = (batchDone === 1 ? "Got it. Thanks for sharing!" : "Got all " + batchDone + ". Thanks for sharing!") + (skipNote ? " " + skipNote : "");
+      skipNote = "";
       var who = fanInfo();
       call({ action: "upload_done", show: SHOW, fanName: who.fanName, email: who.email, igHandle: who.igHandle, page: location.pathname, fileId: lastFileId, count: batchDone }).catch(function () {});
       batchDone = 0;
@@ -606,7 +647,7 @@
       queue.push(item);
       totalAdded++;
     });
-    if (problems.length) { msg.className = "msg err"; msg.textContent = problems.join(" "); }
+    if (problems.length) { skipNote = problems.join(" "); msg.className = "msg err"; msg.textContent = skipNote; }
     runQueue();
   }
 

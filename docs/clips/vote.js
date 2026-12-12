@@ -18,6 +18,8 @@
 
   function load(key) { try { return JSON.parse(localStorage.getItem(key) || "[]") || []; } catch (e) { return []; } }
   function save(key, arr) { try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {} }
+  var LS_PEND = "fc_votes_pending_" + SHOW; // votes that never reached the server (no signal); resent when back online
+  var pending = load(LS_PEND);
   var voted = load(LS_KEY);
   var sent = load(LS_SENT);
   var tally = null; // {song: votes}
@@ -82,6 +84,28 @@
     boardMeta.textContent = "Updates every 30 seconds. Democracy is messy, but so is our drummer.";
   }
 
+  var inflight = {};
+  function sendVote(song) {
+    // Only a network failure keeps the vote queued; any answer from the server (even an error) clears it so nothing loops.
+    if (inflight[song]) return inflight[song];
+    inflight[song] = fetch(EP, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "vote", song: song, show: SHOW, page: location.pathname })
+    }).then(function () {
+      var i = pending.indexOf(song);
+      if (i !== -1) { pending.splice(i, 1); save(LS_PEND, pending); }
+    }).catch(function () {}).then(function () { delete inflight[song]; });
+    return inflight[song];
+  }
+  var flushing = false;
+  function flushPending() {
+    if (!ready || flushing || !pending.length || navigator.onLine === false) return;
+    flushing = true;
+    Promise.all(pending.slice().map(sendVote)).then(function () { flushing = false; }, function () { flushing = false; });
+  }
+  window.addEventListener("online", flushPending);
+
   function toggle(song) {
     var i = voted.indexOf(song);
     if (i === -1) {
@@ -89,13 +113,7 @@
       if (sent.indexOf(song) === -1) {
         sent.push(song); save(LS_SENT, sent);
         if (tally) tally[song] = (tally[song] || 0) + 1;
-        if (ready) {
-          fetch(EP, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "vote", song: song, show: SHOW, page: location.pathname })
-          }).catch(function () {});
-        }
+        if (ready) { pending.push(song); save(LS_PEND, pending); sendVote(song); }
       }
       voteMsg.className = "msg ok";
       voteMsg.textContent = "Vote counted for " + song + ". We'll take it under advisement.";
@@ -123,6 +141,7 @@
 
   renderVotes();
   fetchTally();
-  setInterval(function () { if (!document.hidden) fetchTally(); }, 30000);
+  flushPending();
+  setInterval(function () { if (!document.hidden) { flushPending(); fetchTally(); } }, 30000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) fetchTally(); });
 })();
