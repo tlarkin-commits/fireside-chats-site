@@ -226,8 +226,10 @@ li.song .artist{font-size:.82rem;font-weight:500}
 
   function note(msg) { $("note").hidden = !msg; $("note").textContent = msg || ""; }
 
+  var mutSeq = 0;   // bumped on every tap that changes the deck, so a poll that was already in flight cannot paint old state over it
   function load() {
     if (!KEY) { showKeyForm("Key needed"); return Promise.resolve(); }
+    var seq = mutSeq;
     function getAdmin(show) {
       var url = EP + "?action=admin&show=" + encodeURIComponent(show) + "&key=" + encodeURIComponent(KEY) + "&_=" + Date.now();
       return fetch(url, { method: "GET", cache: "no-store", referrerPolicy: "no-referrer", credentials: "omit" })
@@ -253,6 +255,7 @@ li.song .artist{font-size:.82rem;font-weight:500}
         return res;
       })
       .then(function (res) {
+        if (seq !== mutSeq) return;   // stale: a tap landed while this was in flight; the follow-up load() repaints
         if (!res) { $("main").hidden = false; note("Couldn't reach the backend. Retrying."); return; }
         if (!res.ok) {
           if (res.error === "Nope.") { clearInterval(timer); timer = null; KEY = ""; showKeyForm("That key didn't work"); return; }
@@ -296,7 +299,7 @@ li.song .artist{font-size:.82rem;font-weight:500}
     el.innerHTML = msg ? esc(msg) + (undo ? ' <button type="button" id="unclear-btn">Undo clear</button>' : "") : "";
     el.setAttribute("data-clear", msg && undo ? "1" : "");
     var u = $("unclear-btn");
-    if (u) u.addEventListener("click", function () { deckCall("unclear").then(function () { deckMsg(""); load(); }); });
+    if (u) u.addEventListener("click", function () { mutSeq++; deckCall("unclear").then(function () { deckMsg(""); load(); }); });
   }
   function deckCall(action, extra) {
     if (!KEY) return Promise.resolve(null);
@@ -311,7 +314,7 @@ li.song .artist{font-size:.82rem;font-weight:500}
   $("clear-btn").addEventListener("click", function () { $("clear-confirm").hidden = false; deckMsg(""); });
   $("clear-no").addEventListener("click", function () { $("clear-confirm").hidden = true; });
   $("clear-yes").addEventListener("click", function () {
-    var b = $("clear-yes"); b.disabled = true; b.textContent = "Clearing...";
+    mutSeq++; var b = $("clear-yes"); b.disabled = true; b.textContent = "Clearing...";
     deckCall("clear").then(function (res) {
       b.disabled = false; b.textContent = "Yes, clear it";
       $("clear-confirm").hidden = true;
@@ -331,6 +334,7 @@ li.song .artist{font-size:.82rem;font-weight:500}
 
   function toggleDone(id, on) {
     if (!deckSupported) { deckMsg("Needs backend update: marking items done syncs once the Apps Script update is deployed."); return; }
+    mutSeq++;
     // optimistic
     data.done = (data.done || []).filter(function (x) { return x !== id; });
     if (on) data.done.push(id);
@@ -361,6 +365,7 @@ li.song .artist{font-size:.82rem;font-weight:500}
   }
   function togglePlayed(song) {
     var cur = !!playedSet()[song];
+    mutSeq++;
     if (deckSupported) {
       data.played = (data.played || []).filter(function (x) { return x !== song; });
       if (!cur) data.played.push(song);

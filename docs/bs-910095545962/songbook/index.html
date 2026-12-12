@@ -139,8 +139,11 @@ body.light .bar{background:rgba(251,246,238,.95)}
     return out.filter(function (x) { return x && x.length >= 2; });
   }
   var BOOK = [], BYSLUG = {}, BYLOOSE = {};
+  // Set-list titles that differ from the chart title (loose form -> loose chart title).
+  var ALIAS = { honkytonkwoman: "honkytonkwomen" };
   function findSong(text) {
     if (!text) return null;
+    var al = ALIAS[loose(text)]; if (al && BYLOOSE[al]) return BYLOOSE[al];
     if (BYSLUG[text]) return BYSLUG[text];
     var s = slug(text); if (BYSLUG[s]) return BYSLUG[s];
     var ks = keysFor(text), i, j;
