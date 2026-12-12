@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/admin/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../icons/admin/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Admin">
+<link rel="stylesheet" href="../app.css">
+<script src="../app.js"></script>
+<title>Band HQ</title>
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0908">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Bebas Neue";src:url("/fonts/BebasNeue-normal-400.woff2") format("woff2");font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b0908;color:#f6ece2;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:14px 14px 80px;max-width:760px;margin:0 auto}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+h1{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:clamp(2.2rem,9vw,3.4rem);letter-spacing:.04em;margin:0;line-height:1}
+h1 span{color:#f2b646}
+.status{color:#bfae9f;font-size:.9rem;text-align:right}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+button.pill{font:inherit;font-weight:700;font-size:.95rem;color:#f6ece2;background:#1e1714;border:1px solid rgba(246,236,226,.25);border-radius:999px;padding:11px 16px;cursor:pointer}
+button.pill[aria-pressed="true"]{background:linear-gradient(135deg,#f2b646,#e8642a);color:#1a0f0a;border-color:transparent}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px;margin-bottom:16px}
+.tot{background:#1a1411;border:1px solid rgba(255,236,214,.10);border-radius:12px;padding:10px 6px;text-align:center}
+.tot b{display:block;font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:2rem;line-height:1;color:#f2b646}
+.tot span{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#bfae9f}
+section{margin:0 0 20px}
+h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:1.9rem;letter-spacing:.04em;margin:0 0 8px;color:#f6ece2;display:flex;align-items:baseline;gap:10px}
+h2 small{font-family:Inter,sans-serif;font-size:.8rem;color:#bfae9f;letter-spacing:.05em}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li.row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:12px 14px;border-radius:12px;background:#1a1411;border:1px solid rgba(255,236,214,.10)}
+li.row .big{font-family:"Bebas Neue",Impact,sans-serif;font-size:1.9rem;line-height:1.05;letter-spacing:.02em;word-break:break-word}
+li.row .age{color:#bfae9f;font-size:.95rem;white-space:nowrap}
+li.row .sub{grid-column:1/-1;color:#d9c9b8;font-size:1.05rem}
+li.row .tag{grid-column:1/-1;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:#f2b646}
+li.row.shout{border:2px solid #f2b646;background:linear-gradient(135deg,#2a1d0c,#1a1411)}
+li.row.new{animation:flash 6s ease-out 1}
+@keyframes flash{0%{background:#e8642a;box-shadow:0 0 0 4px rgba(255,138,61,.5)}30%{background:#7a3416}100%{background:#1a1411}}
+a.open{display:inline-block;background:linear-gradient(135deg,#ff8a3d,#e8642a);color:#fff;text-decoration:none;font-weight:800;padding:9px 16px;border-radius:999px;font-size:.95rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#1a1411;border:1px solid rgba(255,236,214,.14);border-radius:999px;padding:8px 14px;font-weight:700;font-size:1.05rem}
+.chip i{font-style:normal;color:#8d7d70;font-weight:500;font-size:.8rem;margin-left:6px}
+.bar{height:8px;border-radius:999px;background:rgba(246,236,226,.10);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#f2b646,#e8642a)}
+.empty{color:#8d7d70;border:1px dashed rgba(242,182,70,.3);border-radius:12px;padding:14px;text-align:center}
+.note{padding:14px;border-radius:12px;border:1px dashed rgba(255,143,122,.5);color:#ff8f7a;text-align:center;margin-bottom:14px}
+.big-btn{display:block;width:100%;margin:12px 0 0;font:inherit;font-weight:800;font-size:1.2rem;padding:18px;border-radius:999px;border:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,#ff8a3d,#e8642a);box-shadow:0 14px 30px -12px rgba(232,100,42,.8)}
+.keyform{display:grid;gap:10px;margin:30px 0}
+.keyform input{font:inherit;font-size:16px;color:#f6ece2;background:#1a1411;border:1px solid rgba(246,236,226,.25);border-radius:12px;padding:15px}
+/* clear the deck */
+.clearbox{margin:0 0 16px}
+button.clear{display:block;width:100%;font:inherit;font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:2.1rem;letter-spacing:.06em;padding:16px 18px 14px;border-radius:16px;border:2px solid #f2b646;cursor:pointer;color:#f2b646;background:#1a1411}
+button.clear:active{transform:scale(.99)}
+.clear-sub{margin:6px 2px 0;color:#bfae9f;font-size:.85rem;text-align:center}
+.confirm{margin-top:10px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#2a1d0c,#1a1411);border:2px solid #f2b646}
+.confirm p{margin:0 0 12px;font-size:1.05rem;line-height:1.4}
+.confirm .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.confirm button{font:inherit;font-weight:800;font-size:1.05rem;padding:14px 10px;border-radius:999px;cursor:pointer}
+#clear-yes{border:0;color:#fff;background:linear-gradient(135deg,#ff8a3d,#e8642a)}
+#clear-no{border:1px solid rgba(246,236,226,.3);color:#f6ece2;background:#1e1714}
+.deckmsg{margin:8px 2px 0;text-align:center;color:#f2b646;font-size:.95rem}
+.deckmsg button{font:inherit;background:none;border:0;color:#bfae9f;text-decoration:underline;cursor:pointer;padding:4px 6px;margin-left:4px}
+/* per-item done */
+li.row .side{display:grid;justify-items:end;gap:6px}
+button.done{font:inherit;font-weight:700;font-size:.85rem;color:#f6ece2;background:#1e1714;border:1px solid rgba(246,236,226,.28);border-radius:999px;padding:7px 13px;cursor:pointer;min-width:70px}
+button.done[aria-pressed="true"]{background:rgba(127,214,155,.16);border-color:#7fd69b;color:#7fd69b}
+li.row.isdone{opacity:.5}
+li.row.isdone .big{text-decoration:line-through;text-decoration-color:rgba(246,236,226,.5)}
+/* tonight's set */
+details.set{margin:0 0 20px;border-radius:14px;background:#14100e;border:1px solid rgba(242,182,70,.35)}
+details.set>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:10px;padding:12px 14px;font-family:"Bebas Neue",Impact,sans-serif;font-size:1.9rem;letter-spacing:.04em}
+details.set>summary::-webkit-details-marker{display:none}
+details.set>summary small{font-family:Inter,sans-serif;font-size:.8rem;color:#bfae9f;letter-spacing:.05em}
+details.set>summary::after{content:"+";margin-left:auto;color:#f2b646;font-size:1.6rem;line-height:1}
+details.set[open]>summary::after{content:"\2212"}
+.set-legend{display:flex;justify-content:flex-end;gap:10px;padding:0 14px 4px;color:#8d7d70;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
+.set-legend span{min-width:28px;text-align:center}
+.set-legend span:last-child{min-width:64px}
+.set-group{padding:6px 14px 2px;color:#f2b646;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;font-weight:800}
+ol.setlist{list-style:none;margin:0;padding:0 8px 8px;display:grid;gap:4px;counter-reset:none}
+li.song{display:grid;grid-template-columns:22px minmax(0,1fr) 28px 32px auto auto;gap:6px;align-items:center;padding:9px 8px;border-radius:10px;background:#1a1411;cursor:pointer;border:1px solid transparent}
+li.song .n{color:#8d7d70;font-size:.85rem;text-align:right}
+li.song .t{font-size:1.05rem;font-weight:600;line-height:1.2}
+li.song .c{min-width:0;text-align:center;font-weight:800;color:#8d7d70;font-size:.95rem}
+li.song .c.has{color:#ff8a3d}
+li.song .c.v.has{color:#f2b646}
+li.song .p{min-width:0;white-space:nowrap;text-align:center;font-size:.74rem;font-weight:700;color:#bfae9f;border:1px solid rgba(246,236,226,.22);border-radius:999px;padding:5px 8px}
+li.song.played{opacity:.55}
+li.song.played .t{text-decoration:line-through}
+li.song.played .p{color:#7fd69b;border-color:#7fd69b}
+li.song.next{border-color:rgba(242,182,70,.5)}
+li.song .tb{min-width:0;text-align:center;font-size:.78rem;font-weight:800;color:#f2b646;border:1px solid rgba(242,182,70,.5);border-radius:999px;padding:4px 7px;text-decoration:none}
+li.song .tb.none{visibility:hidden}
+a.sb{color:inherit;text-decoration:none;display:block}
+a.sb::after{content:" \203A";color:#f2b646;font-family:Inter,sans-serif;font-size:.8em;opacity:.8}
+li.song a.t{color:inherit;text-decoration:none}
+li.song a.t::after{content:" \203A";color:#f2b646;font-size:.85em;opacity:.8}
+button.p{font-family:inherit;cursor:pointer;background:transparent}
+.witag{display:inline-block;margin-top:3px;font-family:Inter,system-ui,sans-serif;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:#ff8a3d;border:1px solid rgba(255,138,61,.6);border-radius:999px;padding:1px 8px}
+.artist{display:block;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:500;font-size:.85rem;letter-spacing:.02em;color:#bfae9f;margin-top:1px}
+li.song .artist{font-size:.82rem;font-weight:500}
+.set-pl{display:inline-block;margin:2px 14px 6px;color:#f2b646;font-weight:700;font-size:.9rem}
+[hidden]{display:none!important}
+/* raffle reveal */
+#reveal{position:fixed;inset:0;z-index:50;background:radial-gradient(800px 600px at 50% 40%,#3a1a0b,#0b0908 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px}
+#reveal .kick{letter-spacing:.3em;text-transform:uppercase;color:#f2b646;font-weight:800;font-size:.9rem}
+#reveal .name{font-family:"Bebas Neue",Impact,sans-serif;font-size:clamp(3.4rem,17vw,8rem);line-height:1;letter-spacing:.03em;word-break:break-word;color:#f6ece2;min-height:1.1em}
+#reveal.done .name{color:#f2b646;animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
+#reveal .sub{color:#bfae9f;font-size:1.1rem;min-height:1.4em}
+#reveal .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+@keyframes pop{0%{transform:scale(.6);opacity:.2}100%{transform:scale(1);opacity:1}}
+.conf{position:absolute;top:-20px;width:10px;height:16px;opacity:.95;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body data-fc-page="admin">
+<div id="fcsplash"><img src="../icons/admin/icon-192.png" alt=""><span>FIRESIDE CHATS</span></div>
+
+<header>
+  <h1>Band <span>HQ</span></h1>
+  <div class="status"><b id="show-name"></b><br><span id="updated">Loading...</span></div>
+</header>
+
+<form class="keyform" id="keyform" hidden>
+  <label for="keyin">Paste the band key</label>
+  <input id="keyin" type="password" autocomplete="off" autocapitalize="none" spellcheck="false">
+  <button class="big-btn" type="submit">Open</button>
+</form>
+
+<div id="main" hidden>
+  <div class="controls">
+    <button class="pill" id="sound-btn" type="button" aria-pressed="false">Turn on chime</button>
+    <button class="pill" id="wake-btn" type="button" aria-pressed="false">Keep screen awake</button>
+    <button class="pill" id="refresh-btn" type="button">Refresh now</button>
+  </div>
+  <p class="note" id="note" hidden></p>
+
+  <div class="clearbox">
+    <button class="clear" id="clear-btn" type="button">Clear the deck</button>
+    <p class="clear-sub" id="clear-sub">Wipes the request and shout-out lists on every phone. Nothing is deleted.</p>
+    <div class="confirm" id="clear-confirm" hidden role="alertdialog" aria-label="Confirm clear the deck">
+      <p>Clear the deck? Requests and shout-outs so far come off the stage board and these lists on every phone, and the played marks on Tonight's set reset. Everything stays saved.</p>
+      <div class="row2">
+        <button id="clear-no" type="button">Keep it</button>
+        <button id="clear-yes" type="button">Yes, clear it</button>
+      </div>
+    </div>
+    <p class="deckmsg" id="deck-msg" hidden></p>
+  </div>
+
+  <div class="totals" id="totals"></div>
+
+  <details class="set" id="s-set">
+    <summary>Tonight's set <small id="c-set"></small></summary>
+    <a class="set-pl" id="set-pl" href="https://www.ultimate-guitar.com/user/playlist/view?id=2611209" target="_blank" rel="noopener noreferrer">Open the Fireside chats playlist on Ultimate Guitar</a>
+    <div class="set-legend"><span>Req</span><span>Votes</span><span></span><span></span></div>
+    <div id="l-set"></div>
+  </details>
+
+  <section id="s-shout"><h2>Shout-outs to give <small id="c-shout"></small></h2><ul id="l-shout"></ul></section>
+  <section id="s-req"><h2>Requests <small id="c-req"></small></h2><ul id="l-req"></ul></section>
+  <section id="s-names"><h2>Names to thank <small id="c-names"></small></h2>
+    <div class="chips" id="l-names"></div>
+    <button class="big-btn" id="raffle-btn" type="button">Pick a raffle winner</button>
+  </section>
+  <section id="s-clips"><h2>Clips to post and tag <small id="c-clips"></small></h2><ul id="l-clips"></ul></section>
+  <section id="s-crew"><h2>Guest photographers <small id="c-crew"></small></h2><ul id="l-crew"></ul></section>
+  <section id="s-fav"><h2>Crowd favorites <small id="c-fav"></small></h2><ul id="l-fav"></ul></section>
+</div>
+
+<div id="reveal" hidden role="dialog" aria-modal="true" aria-label="Raffle winner">
+  <div class="kick" id="rv-kick">Personal serenade raffle</div>
+  <div class="name" id="rv-name"></div>
+  <div class="sub" id="rv-sub"></div>
+  <div class="acts">
+    <button class="pill" id="rv-again" type="button" hidden>Draw again</button>
+    <button class="pill" id="rv-close" type="button">Close</button>
+  </div>
+</div>
+
+<script src="/clips/songs.js"></script>
+<script src="/clips/tonight.js"></script>
+<script src="/bs-910095545962/tabs.js"></script>
+<script>window.FC_UPLOAD_ENDPOINT = "https://script.google.com/macros/s/AKfycbw6AMK3B83v71-Tm1PTsu7wUVkOd9XBDLQPM3J8cczeMX-7WF2hWsb57YL_5fBe7O5C/exec";</script>
+<script>
+(function () {
+  "use strict";
+  var EP = window.FC_UPLOAD_ENDPOINT;
+  var qs = new URLSearchParams(location.search);
+  var SHOW = window.fcResolveShow ? window.fcResolveShow(window.fcApp.show()) : (String(window.fcApp.show() || "").trim().slice(0, 80).replace(/[^A-Za-z0-9._\- ]/g, "") || "shamrock-2026-12-12");
+  var KEY = "";
+  KEY = window.fcApp.key();
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function ago(ts) {
+    var t = Date.parse(ts); if (isNaN(t)) return "";
+    var m = Math.floor((Date.now() - t) / 60000);
+    if (m < 1) return "just now";
+    if (m < 60) return m + " min ago";
+    var h = Math.floor(m / 60);
+    return h + (h === 1 ? " hr ago" : " hrs ago");
+  }
+  function clock(ts) {
+    var d = new Date(ts); if (isNaN(d)) return "";
+    return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
+
+  $("show-name").textContent = SHOW;
+  var data = null, seen = null, highlight = {}, timer = null;
+  var soundOn = false, audioCtx = null, wakeLock = null, wantWake = false;
+
+  function showKeyForm(msg) {
+    $("main").hidden = true; $("keyform").hidden = false;
+    if (msg) { $("updated").textContent = msg; }
+  }
+  $("keyform").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = $("keyin").value.trim();
+    if (!v) return;
+    KEY = v;
+    $("keyin").value = "";
+    window.fcApp.setKey(KEY);
+    $("keyform").hidden = true;
+    start();
+  });
+
+  function note(msg) { $("note").hidden = !msg; $("note").textContent = msg || ""; }
+
+  var mutSeq = 0;   // bumped on every tap that changes the deck, so a poll that was already in flight cannot paint old state over it
+  function load() {
+    if (!KEY) { showKeyForm("Key needed"); return Promise.resolve(); }
+    var seq = mutSeq;
+    function getAdmin(show) {
+      var url = EP + "?action=admin&show=" + encodeURIComponent(show) + "&key=" + encodeURIComponent(KEY) + "&_=" + Date.now();
+      return fetch(url, { method: "GET", cache: "no-store", referrerPolicy: "no-referrer", credentials: "omit" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    }
+    // Also pull "general" rows (fans who opened /showtime with no ?show=) from the show day or the day before.
+    var wantGeneral = SHOW !== "general" && !!window.fcNearShowDay;
+    return Promise.all([getAdmin(SHOW), wantGeneral ? getAdmin("general") : Promise.resolve(null)])
+      .then(function (both) {
+        var res = both[0], gen = both[1];
+        // Backend already maps "general" to the active show: skip the merge when both answers are the same show (it would list every item twice).
+        if (res && res.ok && gen && gen.ok && gen.show !== res.show) {
+          var near = function (r) { return window.fcNearShowDay(r.timestamp, SHOW); };
+          var dupe = function (list, f) { var h = {}; list.forEach(function (r) { h[f(r)] = true; }); return function (r) { return !h[f(r)]; }; };
+          var tag = function (r) { var c = {}; for (var k in r) c[k] = r[k]; c.general = true; return c; };
+          res.requests = (res.requests || []).concat((gen.requests || []).filter(near).filter(dupe(res.requests || [], function (r) { return r.timestamp + "|" + r.song + "|" + r.name; })).map(tag));
+          res.shoutouts = (res.shoutouts || []).concat((gen.shoutouts || []).filter(near).filter(dupe(res.shoutouts || [], function (r) { return r.timestamp + "|" + r.occasion + "|" + r.name; })).map(tag));
+          var byNew = function (x, y) { return (Date.parse(y.timestamp) || 0) - (Date.parse(x.timestamp) || 0); };
+          res.requests.sort(byNew); res.shoutouts.sort(byNew);
+          res.generalCount = res.requests.filter(function (r) { return r.general; }).length + res.shoutouts.filter(function (r) { return r.general; }).length;
+        }
+        return res;
+      })
+      .then(function (res) {
+        if (seq !== mutSeq) return;   // stale: a tap landed while this was in flight; the follow-up load() repaints
+        if (!res) { $("main").hidden = false; note("Couldn't reach the backend. Retrying."); return; }
+        if (!res.ok) {
+          if (res.error === "Nope.") { clearInterval(timer); timer = null; KEY = ""; window.fcApp.forgetKey(); showKeyForm("That key didn't work"); return; }
+          $("main").hidden = false; note("The backend answered with a problem. It may need its latest version deployed."); return;
+        }
+        note("");
+        $("main").hidden = false;
+        deckSupported = res.deck === true;
+        var fresh = [];
+        var keys = [];
+        (res.requests || []).forEach(function (r) { keys.push("r|" + r.timestamp + "|" + r.song + "|" + r.name); });
+        (res.shoutouts || []).forEach(function (r) { keys.push("s|" + r.timestamp + "|" + r.name + "|" + r.occasion); });
+        if (seen === null) { seen = {}; keys.forEach(function (k) { seen[k] = true; }); }
+        else keys.forEach(function (k) { if (!seen[k]) { seen[k] = true; fresh.push(k); highlight[k] = Date.now(); } });
+        data = res;
+        if (fresh.length) { chime(); try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {} }
+        render();
+        $("updated").textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+      })
+      .catch(function () { $("main").hidden = false; note("Couldn't reach the backend. Retrying in 15 seconds."); });
+  }
+
+
+  // ---- "Clear the deck" + per-item done + Tonight's set ----
+  // The backend adds deck:true, cutoff, done[], played[] once the updated Apps Script is deployed.
+  // Until then this page behaves exactly as before, and the clear button says it needs the backend update.
+  var deckSupported = false;
+  var LS_PLAYED = "fc_admin_played_" + SHOW;   // local fallback for played marks when the backend can't sync them
+  var LS_OPEN = "fc_admin_set_open_" + SHOW;
+  function deckCutoff() { var c = data && data.cutoff ? Date.parse(data.cutoff) : 0; return isNaN(c) ? 0 : c; }
+  function doneSet() { var o = {}; ((data && data.done) || []).forEach(function (id) { o[String(id)] = true; }); return o; }
+  function reqId(r) { return "request|" + String(r.timestamp || "") + "|" + String(r.song || "") + "|" + String(r.name || ""); }
+  function shoutId(r) { return "shoutout|" + String(r.timestamp || "") + "|" + String(r.occasion || "") + "|" + String(r.name || ""); }
+  function newer(r, cutoff) { if (!cutoff) return true; var t = Date.parse(r.timestamp); return isNaN(t) ? false : t > cutoff; }
+  function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  function deckMsg(msg, undo) {
+    var el = $("deck-msg");
+    el.hidden = !msg;
+    el.innerHTML = msg ? esc(msg) + (undo ? ' <button type="button" id="unclear-btn">Undo clear</button>' : "") : "";
+    el.setAttribute("data-clear", msg && undo ? "1" : "");
+    var u = $("unclear-btn");
+    if (u) u.addEventListener("click", function () { mutSeq++; deckCall("unclear").then(function () { deckMsg(""); load(); }); });
+  }
+  function deckCall(action, extra) {
+    if (!KEY) return Promise.resolve(null);
+    var url = EP + "?action=" + encodeURIComponent(action) + "&show=" + encodeURIComponent(SHOW) + "&key=" + encodeURIComponent(KEY);
+    Object.keys(extra || {}).forEach(function (k) { url += "&" + k + "=" + encodeURIComponent(extra[k]); });
+    return fetch(url + "&_=" + Date.now(), { method: "GET", cache: "no-store", referrerPolicy: "no-referrer", credentials: "omit" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
+  function deckOk(res) { return !!(res && res.ok && res.deck === true); }
+
+  $("clear-btn").addEventListener("click", function () { $("clear-confirm").hidden = false; deckMsg(""); });
+  $("clear-no").addEventListener("click", function () { $("clear-confirm").hidden = true; });
+  $("clear-yes").addEventListener("click", function () {
+    mutSeq++; var b = $("clear-yes"); b.disabled = true; b.textContent = "Clearing...";
+    deckCall("clear").then(function (res) {
+      b.disabled = false; b.textContent = "Yes, clear it";
+      $("clear-confirm").hidden = true;
+      if (deckOk(res)) {
+        deckSupported = true;
+        lsSet(LS_PLAYED, {});
+        deckMsg("Deck cleared at " + clock(res.cutoff) + ". Every phone catches up within 15 seconds.", !!res.canUndo);
+        return load();
+      }
+      if (res && res.ok === false && res.error === "Nope.") { note("That key didn't work for clearing."); return; }
+      // Old backend (answers unknown actions with a plain ok) or no answer.
+      lsSet(LS_PLAYED, {});
+      render();
+      deckMsg("Needs backend update: the Apps Script update for Clear the deck isn't deployed yet, so the lists weren't cleared.");
+    });
+  });
+
+  function toggleDone(id, on) {
+    if (!deckSupported) { deckMsg("Needs backend update: marking items done syncs once the Apps Script update is deployed."); return; }
+    mutSeq++;
+    // optimistic
+    data.done = (data.done || []).filter(function (x) { return x !== id; });
+    if (on) data.done.push(id);
+    render();
+    deckCall("done", { id: id, on: on ? "1" : "0" }).then(function (res) {
+      if (!deckOk(res)) { deckMsg("Couldn't save that. Refreshing."); }
+      load();
+    });
+  }
+  $("main").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button.done") : null;
+    if (!b) return;
+    toggleDone(b.getAttribute("data-id"), b.getAttribute("aria-pressed") !== "true");
+  });
+  function doneBtn(id, isDone) {
+    return '<button class="done" type="button" data-id="' + esc(id) + '" aria-pressed="' + (isDone ? "true" : "false") + '">' + (isDone ? "Undo" : "Done") + '</button>';
+  }
+
+  // Tonight's set: same list the fan voting page uses (docs/clips/tonight.js), in set order.
+  var SET = window.FIRESIDE_TONIGHT || [];
+  function normSong(x) {
+    return String(x || "").toLowerCase().replace(/\([^)]*\)/g, " ").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function songParts(title) { return String(title).split("/").map(normSong).filter(Boolean); }
+  function playedSet() {
+    if (deckSupported) { var o = {}; ((data && data.played) || []).forEach(function (x) { o[x] = true; }); return o; }
+    return lsGet(LS_PLAYED, {}) || {};
+  }
+  function togglePlayed(song) {
+    var cur = !!playedSet()[song];
+    mutSeq++;
+    if (deckSupported) {
+      data.played = (data.played || []).filter(function (x) { return x !== song; });
+      if (!cur) data.played.push(song);
+      render();
+      deckCall("played", { song: song, on: cur ? "0" : "1" }).then(function (res) { if (!deckOk(res)) deckMsg("Couldn't save that played mark."); load(); });
+    } else {
+      var lp = lsGet(LS_PLAYED, {}) || {};
+      if (cur) delete lp[song]; else lp[song] = true;
+      lsSet(LS_PLAYED, lp);
+      render();
+    }
+  }
+  // Set rows open the songbook; only the "Mark played" button toggles played.
+  $("l-set").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button.p") : null;
+    if (b) togglePlayed(b.getAttribute("data-song"));
+  });
+  try { $("s-set").open = !!lsGet(LS_OPEN, false); } catch (e) {}
+  $("s-set").addEventListener("toggle", function () { lsSet(LS_OPEN, $("s-set").open); });
+
+  // Songbook deep link: songbook/#k=<same key>&s=<slug>. Slug: lowercase, drop a leading "the", drop punctuation, spaces to hyphens.
+  function slugify(song) {
+    return String(song || "").toLowerCase().replace(/['\u2018\u2019]/g, "").replace(/^\s*the\s+/, "")
+      .replace(/&/g, " and ").replace(/[^a-z0-9\s-]/g, " ").trim().replace(/[\s-]+/g, "-");
+  }
+  function songbookUrl(song) {
+    return "../songbook/#s=" + encodeURIComponent(slugify(song));
+  }
+  function artistOf(song) { return window.firesideArtist ? window.firesideArtist(song) : ""; }
+  function isWriteIn(song) { return window.firesideIsListed ? !window.firesideIsListed(song) : false; }
+  function artistHtml(song) { var a = artistOf(song); return a ? '<span class="artist">' + esc(a) + '</span>' : ""; }
+
+  var TABS = window.FC_TABS || {};
+  function tabUrl(song) {
+    var u = TABS[song];
+    if (!u) { var n = normSong(song); Object.keys(TABS).forEach(function (k) { if (!u && normSong(k) === n) u = TABS[k]; }); }
+    return (typeof u === "string" && /^https:\/\/([a-z0-9-]+\.)*ultimate-guitar\.com\//.test(u)) ? u : "";
+  }
+  if (typeof window.FC_TAB_PLAYLIST === "string" && /^https:\/\/([a-z0-9-]+\.)*ultimate-guitar\.com\//.test(window.FC_TAB_PLAYLIST)) $("set-pl").href = window.FC_TAB_PLAYLIST;
+
+  function renderSet(cutoff) {
+    var played = playedSet();
+    var votes = {};
+    ((data && data.tally) || []).forEach(function (v) { votes[normSong(v.song)] = (votes[normSong(v.song)] || 0) + (Number(v.votes) || 0); });
+    var reqs = {};
+    ((data && data.requests) || []).forEach(function (r) {
+      if (!newer(r, cutoff)) return;
+      var k = normSong(r.song); reqs[k] = (reqs[k] || 0) + 1;
+    });
+    var n = 0, playedCount = 0, total = 0, nextMarked = false;
+    var html = SET.map(function (g) {
+      return '<div class="set-group">' + esc(g.group) + '</div><ol class="setlist">' + g.songs.map(function (song) {
+        n++; total++;
+        var parts = songParts(song);
+        var rc = 0, vc = 0;
+        parts.forEach(function (p) { rc += reqs[p] || 0; vc += votes[p] || 0; });
+        var isP = !!played[song];
+        if (isP) playedCount++;
+        var isNext = !isP && !nextMarked; if (isNext) nextMarked = true;
+        return '<li class="song' + (isP ? " played" : "") + (isNext ? " next" : "") + '" data-song="' + esc(song) + '">' +
+          '<span class="n">' + n + '</span><a class="t" href="' + esc(songbookUrl(song)) + '" aria-label="Open ' + esc(song) + ' in the songbook">' + esc(song) + artistHtml(song) + '</a>' +
+          '<span class="c r' + (rc ? " has" : "") + '" title="Requests">' + rc + '</span>' +
+          '<span class="c v' + (vc ? " has" : "") + '" title="Votes">' + vc + '</span>' +
+          '<button class="p" type="button" data-song="' + esc(song) + '" aria-pressed="' + (isP ? "true" : "false") + '">' + (isP ? "\u2713 Played" : "Played?") + '</button>' +
+          (tabUrl(song) ? '<a class="tb" href="' + esc(tabUrl(song)) + '" target="_blank" rel="noopener noreferrer" aria-label="Open the tab for ' + esc(song) + ' on Ultimate Guitar" title="Ultimate Guitar">UG</a>' : '<span class="tb none" aria-hidden="true"></span>') +
+          '</li>';
+      }).join("") + "</ol>";
+    }).join("");
+    $("l-set").innerHTML = html || '<div class="empty">Set list not loaded.</div>';
+    $("c-set").textContent = total ? playedCount + " of " + total + " played" : "";
+  }
+
+  function isNew(k) { return highlight[k] && Date.now() - highlight[k] < 20000 ? " new" : ""; }
+  function empty(t) { return '<li class="empty">' + esc(t) + '</li>'; }
+
+  function render() {
+    if (!data) return;
+    var t = data.totals || {};
+    var tiles = [["scans", "Scans"], ["signups", "Signups"], ["requests", "Requests"], ["shoutouts", "Shout-outs"], ["photographers", "Crew"], ["clips", "Clips"], ["votes", "Votes"]];
+    $("totals").innerHTML = tiles.map(function (x) { return '<div class="tot"><b>' + esc(t[x[0]] || 0) + '</b><span>' + x[1] + '</span></div>'; }).join("");
+
+    var cutoff = deckCutoff();
+    var dn = doneSet();
+    var since = cutoff ? " since clear" : "";
+
+    var sh = (data.shoutouts || []).filter(function (r) { return newer(r, cutoff); });
+    var shOpen = sh.filter(function (r) { return !dn[shoutId(r)]; }).length;
+    $("c-shout").textContent = sh.length ? shOpen + " to give" + (shOpen !== sh.length ? ", " + (sh.length - shOpen) + " done" : "") + since : "";
+    $("l-shout").innerHTML = sh.length ? sh.map(function (r) {
+      var id = shoutId(r), d = !!dn[id];
+      return '<li class="row shout' + (d ? " isdone" : "") + isNew("s|" + r.timestamp + "|" + r.name + "|" + r.occasion) + '"><div class="tag">' + esc(r.occasion) + '</div><div class="big">' + esc(r.name) + '</div><div class="side"><span class="age">' + esc(ago(r.timestamp)) + '</span>' + doneBtn(id, d) + '</div>' + (r.note ? '<div class="sub">' + esc(r.note) + '</div>' : '') + '</li>';
+    }).join("") : empty(cutoff ? "No shout-outs since the deck was cleared." : "No shout-outs yet.");
+
+    var rq = (data.requests || []).filter(function (r) { return newer(r, cutoff); });
+    var rqOpen = rq.filter(function (r) { return !dn[reqId(r)]; }).length;
+    $("c-req").textContent = rq.length ? rqOpen + " open" + (rqOpen !== rq.length ? ", " + (rq.length - rqOpen) + " done" : "") + since : "";
+    $("l-req").innerHTML = rq.length ? rq.slice(0, 40).map(function (r) {
+      var id = reqId(r), d = !!dn[id];
+      return '<li class="row' + (d ? " isdone" : "") + isNew("r|" + r.timestamp + "|" + r.song + "|" + r.name) + '"><div class="big"><a class="sb" href="' + esc(songbookUrl(r.song)) + '" aria-label="Open ' + esc(r.song) + ' in the songbook">' + esc(r.song) + '</a>' + (isWriteIn(r.song) ? '<span class="witag">write-in</span>' : artistHtml(r.song)) + '</div><div class="side"><span class="age">' + esc(ago(r.timestamp)) + '</span>' + doneBtn(id, d) + '</div>' + (r.name ? '<div class="sub">from ' + esc(r.name) + '</div>' : '') + '</li>';
+    }).join("") : empty(cutoff ? "No requests since the deck was cleared." : "No requests yet.");
+
+    renderSet(cutoff);
+    if (cutoff && $("deck-msg").hidden) deckMsg("Deck cleared at " + clock(cutoff) + ". Lists show what came in after that.", !!(data && data.canUndo));
+    else if (!cutoff && $("deck-msg").getAttribute("data-clear") === "1") deckMsg("");   // clear was undone elsewhere: drop the stale banner
+
+    var sg = data.signups || [];
+    $("c-names").textContent = sg.length ? sg.length + " raffle entries" : "";
+    $("l-names").innerHTML = sg.length ? sg.slice(0, 60).map(function (r) {
+      return '<span class="chip">' + esc(r.name || "Mystery guest") + '<i>' + esc(clock(r.timestamp)) + '</i></span>';
+    }).join("") : '<div class="empty" style="width:100%">No signups yet.</div>';
+    $("raffle-btn").disabled = !sg.length;
+    $("raffle-btn").style.opacity = sg.length ? "1" : ".5";
+
+    var cl = data.clips || [];
+    $("c-clips").textContent = cl.length ? cl.length + " files" : "";
+    $("l-clips").innerHTML = cl.length ? cl.slice(0, 40).map(function (c) {
+      var link = /^https:\/\/(drive|docs)\.google\.com\//.test(c.url) ? c.url : "";
+      return '<li class="row"><div class="big">' + esc(c.who || "Unknown (check the file)") + '</div><div class="age">' + esc(ago(c.timestamp)) + '</div>' +
+        (link ? '<div class="sub"><a class="open" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">Open in Drive</a></div>' : '') + '</li>';
+    }).join("") : empty("No clips yet.");
+
+    var cr = data.photographers || [];
+    $("c-crew").textContent = cr.length ? cr.length + " on the crew" : "";
+    $("l-crew").innerHTML = cr.length ? cr.map(function (g) {
+      return '<li class="row"><div class="big">@' + esc(g.handle) + '</div><div class="age">' + esc(g.uploads || 0) + (g.uploads === 1 ? " upload" : " uploads") + '</div><div class="sub">signed up ' + esc(clock(g.timestamp)) + '</div></li>';
+    }).join("") : empty("Nobody has signed up as crew yet.");
+
+    var tl = data.tally || [];
+    var max = tl.length ? tl[0].votes : 1;
+    $("c-fav").textContent = tl.length ? (t.votes || 0) + " votes" : "";
+    $("l-fav").innerHTML = tl.length ? tl.slice(0, 10).map(function (r) {
+      return '<li class="row"><div class="big" style="font-size:1.5rem">' + esc(r.song) + artistHtml(r.song) + '</div><div class="age">' + esc(r.votes) + '</div><div class="bar" style="grid-column:1/-1"><i style="width:' + Math.round((r.votes / max) * 100) + '%"></i></div></li>';
+    }).join("") : empty("No votes yet.");
+  }
+
+  // ---- chime ----
+  function chime() {
+    if (!soundOn || !audioCtx) return;
+    try {
+      var t0 = audioCtx.currentTime;
+      [[880, 0], [1318.5, 0.18]].forEach(function (n) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = n[0];
+        g.gain.setValueAtTime(0.0001, t0 + n[1]);
+        g.gain.exponentialRampToValueAtTime(0.25, t0 + n[1] + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + 0.9);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t0 + n[1]); o.stop(t0 + n[1] + 1);
+      });
+    } catch (e) {}
+  }
+  $("sound-btn").addEventListener("click", function () {
+    soundOn = !soundOn;
+    if (soundOn) { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); chime(); } catch (e) {} }
+    this.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    this.textContent = soundOn ? "Chime on" : "Turn on chime";
+  });
+
+  // ---- keep awake ----
+  function requestWake() {
+    if (!("wakeLock" in navigator)) { $("wake-btn").textContent = "Keep awake not supported"; return; }
+    navigator.wakeLock.request("screen").then(function (wl) {
+      wakeLock = wl; $("wake-btn").setAttribute("aria-pressed", "true"); $("wake-btn").textContent = "Screen stays awake";
+      wl.addEventListener("release", function () { wakeLock = null; if (!wantWake) { $("wake-btn").setAttribute("aria-pressed", "false"); $("wake-btn").textContent = "Keep screen awake"; } });
+    }).catch(function () { $("wake-btn").textContent = "Couldn't keep awake, tap again"; });
+  }
+  $("wake-btn").addEventListener("click", function () {
+    wantWake = !wantWake;
+    if (wantWake) requestWake(); else if (wakeLock) wakeLock.release();
+    else { this.setAttribute("aria-pressed", "false"); this.textContent = "Keep screen awake"; }
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") { if (wantWake && !wakeLock) requestWake(); if (KEY) load(); }
+  });
+  $("refresh-btn").addEventListener("click", load);
+
+  // ---- raffle ----
+  var won = {};
+  function rnd(n) {
+    var a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n;
+    do { crypto.getRandomValues(a); } while (a[0] >= lim);
+    return a[0] % n;
+  }
+  function confetti() {
+    var rv = $("reveal"), cols = ["#f2b646", "#ff8a3d", "#e8642a", "#f6ece2", "#7fd69b"];
+    for (var i = 0; i < 60; i++) {
+      var d = document.createElement("i"); d.className = "conf";
+      d.style.left = rnd(100) + "%"; d.style.background = cols[rnd(cols.length)];
+      d.style.animationDuration = (2 + rnd(30) / 10) + "s"; d.style.animationDelay = (rnd(10) / 10) + "s";
+      rv.appendChild(d); setTimeout(function (el) { return function () { el.remove(); }; }(d), 6000);
+    }
+  }
+  var spinning = false;
+  function draw() {
+    var pool = (data && data.signups || []).map(function (s, i) { return { i: i, name: s.name || "Mystery guest", at: s.timestamp }; });
+    var avail = pool.filter(function (p) { return !won[p.i]; });
+    if (!avail.length) { if (!pool.length) return; won = {}; avail = pool; }
+    if (spinning) return;
+    spinning = true;
+    var winner = avail[rnd(avail.length)];
+    var rv = $("reveal"); rv.hidden = false; rv.classList.remove("done");
+    $("rv-kick").textContent = "Drumroll...";
+    $("rv-sub").textContent = pool.length + " entries in the hat";
+    $("rv-again").hidden = true;
+    var steps = 0, total = 28;
+    (function tick() {
+      if (steps < total) {
+        $("rv-name").textContent = pool[rnd(pool.length)].name;
+        steps++;
+        setTimeout(tick, 60 + steps * steps * 0.45);
+      } else {
+        won[winner.i] = true;
+        $("rv-kick").textContent = "Personal serenade goes to";
+        $("rv-name").textContent = winner.name;
+        $("rv-sub").textContent = "Signed up around " + clock(winner.at) + (data.signups.filter(function (s) { return (s.name || "Mystery guest") === winner.name; }).length > 1 ? ". Heads up: more than one " + winner.name + " entered, so ask for the email." : ".");
+        rv.classList.add("done"); confetti();
+        $("rv-again").hidden = false;
+        spinning = false;
+      }
+    })();
+  }
+  $("raffle-btn").addEventListener("click", draw);
+  $("rv-again").addEventListener("click", draw);
+  $("rv-close").addEventListener("click", function () { $("reveal").hidden = true; spinning = false; });
+
+  function start() {
+    load();
+    if (!timer) timer = setInterval(function () { if (!document.hidden && KEY) load(); }, 15000);
+  }
+  setInterval(function () { if (data) render(); }, 30000);
+  wantWake = true; requestWake();
+  if (KEY) start(); else showKeyForm("Key needed");
+})();
+</script>
+<script>window.fcApp.splashWhen(function(){return !document.getElementById("main").hidden||!document.getElementById("keyform").hidden});window.fcApp.pullToRefresh(function(){var b=document.getElementById("refresh-btn");if(b&&!document.getElementById("main").hidden)b.click()});(function(){var f=document.getElementById("keyform");var b=document.createElement("button");b.type="button";b.className="pill";b.id="forget-key";b.textContent="Forget key on this device";b.style.marginTop="10px";b.onclick=function(){if(confirm("Forget the band key on this device?")){window.fcApp.forgetKey();location.reload();}};var c=document.querySelector(".controls");if(c)c.appendChild(b);})();</script>
+</body>
+</html>

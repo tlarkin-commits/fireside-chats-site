@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Fireside Chats Band</title>
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0908">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest-launcher.webmanifest">
+<link rel="apple-touch-icon" href="icons/launcher/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/launcher/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fireside">
+<style>
+@font-face{font-family:"Bebas Neue";src:url("/fonts/BebasNeue-normal-400.woff2") format("woff2");font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b0908}
+</style>
+<link rel="stylesheet" href="app.css">
+<script src="app.js"></script>
+</head>
+<body data-fc-page="launcher">
+<div id="fcsplash"><img src="icons/launcher/icon-192.png" alt=""><span>FIRESIDE CHATS</span></div>
+<header class="lhead">
+  <h1>Fireside <span>Chats</span></h1>
+  <p>Band tools</p>
+</header>
+<main class="tiles">
+  <a class="tile" href="board/"><img src="icons/board/icon-192.png" alt=""><b>Stage Board</b><small>Live requests</small></a>
+  <a class="tile" href="admin/"><img src="icons/admin/icon-192.png" alt=""><b>Admin</b><small>Band HQ</small></a>
+  <a class="tile" href="songbook/"><img src="icons/songbook/icon-192.png" alt=""><b>Songbook</b><small>Charts, works offline</small></a>
+  <a class="tile" href="/showtime/"><img src="icons/launcher/icon-192.png" alt=""><b>Fan Hub</b><small>What the crowd sees</small></a>
+</main>
+<section class="panel" id="keypanel">
+  <b>Band key</b>: <span id="keystate"></span>
+  <div id="keyhost"></div>
+  <button type="button" id="forget" hidden>Forget key on this device</button>
+</section>
+<section class="panel">
+  <b>Give each tool its own icon.</b> Open a tile, then on iPhone tap Share, then Add to Home Screen. On Android tap Install. Each page installs as its own app. On iPhone each home-screen app keeps its own memory, so the first time you open each one it may ask for the band key once.
+</section>
+<script src="/clips/songs.js"></script>
+<script>
+(function () {
+  var a = window.fcApp, st = document.getElementById("keystate"), host = document.getElementById("keyhost"), fg = document.getElementById("forget");
+  function paint() {
+    if (a.key()) { st.textContent = "saved on this device."; fg.hidden = false; host.innerHTML = ""; }
+    else { st.textContent = "not saved yet."; fg.hidden = true; a.mountKeyForm(host, ""); }
+  }
+  fg.onclick = function () { if (confirm("Forget the band key on this device?")) { a.forgetKey(); location.reload(); } };
+  paint();
+  a.splashWhen(function () { return true; });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/board/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../icons/board/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Board">
+<link rel="stylesheet" href="../app.css">
+<script src="../app.js"></script>
+<title>Stage Board | Fireside Chats</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#0b0908">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Bebas Neue";src:url("/fonts/BebasNeue-normal-400.woff2") format("woff2");font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b0908;color:#f6ece2;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;padding:16px 14px 40px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:clamp(2.4rem,8vw,4rem);letter-spacing:.04em;margin:0;line-height:1}
+h1 span{color:#f2b646}
+.status{color:#bfae9f;font-size:.95rem;text-align:right}
+.status b{color:#f6ece2}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.controls button{font:inherit;font-weight:700;font-size:.95rem;color:#f6ece2;background:#1e1714;border:1px solid rgba(246,236,226,.25);border-radius:999px;padding:10px 16px;cursor:pointer}
+.controls button[aria-pressed="true"]{background:linear-gradient(135deg,#f2b646,#e8642a);color:#1a0f0a;border-color:transparent}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.req{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;padding:14px 16px;border-radius:14px;background:#1a1411;border:1px solid rgba(255,236,214,.10)}
+li.req:first-child{border-color:rgba(242,182,70,.45)}
+.song{font-family:"Bebas Neue",Impact,sans-serif;font-size:clamp(2rem,7vw,3.4rem);line-height:1.02;letter-spacing:.02em;word-break:break-word}
+.meta{grid-column:1 / -1;color:#bfae9f;font-size:clamp(1rem,3.4vw,1.3rem)}
+.meta .who{color:#f2b646;font-weight:700}
+.witag{display:inline-block;margin-top:4px;font-family:Inter,system-ui,sans-serif;font-size:.36em;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:#ff8a3d;border:1px solid rgba(255,138,61,.6);border-radius:999px;padding:2px 9px}
+li.req.writein{border-style:dashed}
+.song .artist{display:block;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:.42em;letter-spacing:.04em;color:#bfae9f;margin-top:2px}
+.age{font-size:clamp(1rem,3.2vw,1.25rem);color:#bfae9f;white-space:nowrap;text-align:right}
+li.req.new{animation:flash 6s ease-out 1;border-color:#ff8a3d}
+@keyframes flash{0%{background:#e8642a;box-shadow:0 0 0 4px rgba(255,138,61,.5)}30%{background:#7a3416}100%{background:#1a1411}}
+.empty,.note{padding:26px 16px;border-radius:14px;border:1px dashed rgba(242,182,70,.4);color:#bfae9f;text-align:center;font-size:1.2rem}
+.note{margin-top:12px;font-size:1rem;border-color:rgba(255,143,122,.5);color:#ff8f7a}
+.cleared{margin:-4px 0 12px;color:#bfae9f;font-size:.95rem}
+[hidden]{display:none!important}
+li.req.shout{background:linear-gradient(135deg,#2a1d0c,#1a1411);border:2px solid #f2b646}
+li.req.shout .tag{grid-column:1 / -1;font-size:clamp(.85rem,3vw,1.05rem);letter-spacing:.22em;text-transform:uppercase;font-weight:800;color:#f2b646}
+li.req.shout .song{color:#fff3d6}
+li.req.shout .meta{color:#e6d3b3;font-size:clamp(1.05rem,3.6vw,1.4rem)}
+li.req.shout.new{animation:flashg 6s ease-out 1}
+@keyframes flashg{0%{background:#f2b646;box-shadow:0 0 0 4px rgba(242,182,70,.55)}30%{background:#6b4a10}100%{background:#2a1d0c}}
+</style>
+</head>
+<body data-fc-page="board">
+<div id="fcsplash"><img src="../icons/board/icon-192.png" alt=""><span>FIRESIDE CHATS</span></div>
+
+<header>
+  <h1>Stage <span>board</span></h1>
+  <div class="status"><b id="count"></b><br><span id="updated">Loading...</span><br><span id="show-name"></span></div>
+</header>
+<div class="controls">
+  <button id="sound-btn" type="button" aria-pressed="false">Turn on chime</button>
+  <button id="wake-btn" type="button" aria-pressed="false">Keep screen awake</button>
+  <button id="refresh-btn" type="button">Refresh now</button>
+</div>
+<p class="cleared" id="cleared" hidden></p>
+<ol id="list" aria-live="polite"></ol>
+<p class="empty" id="empty" hidden>Nothing yet. The crowd is being shy.</p>
+<p class="note" id="note" hidden></p>
+
+<script src="/clips/songs.js"></script>
+<script>window.FC_UPLOAD_ENDPOINT = "https://script.google.com/macros/s/AKfycbw6AMK3B83v71-Tm1PTsu7wUVkOd9XBDLQPM3J8cczeMX-7WF2hWsb57YL_5fBe7O5C/exec";</script>
+<script>
+(function () {
+  "use strict";
+  var params = new URLSearchParams(location.search);
+  var SHOW = window.fcResolveShow ? window.fcResolveShow(window.fcApp.show()) : (String(window.fcApp.show() || "").trim().slice(0, 80).replace(/[^A-Za-z0-9._\- ]/g, "") || "general");
+  var EP = window.FC_UPLOAD_ENDPOINT;
+  var REFRESH_MS = 15000;
+
+  var listEl = document.getElementById("list");
+  var emptyEl = document.getElementById("empty");
+  var noteEl = document.getElementById("note");
+  var updatedEl = document.getElementById("updated");
+  var countEl = document.getElementById("count");
+  var soundBtn = document.getElementById("sound-btn");
+  var wakeBtn = document.getElementById("wake-btn");
+
+  document.getElementById("show-name").textContent = SHOW === "general" ? "" : "Show: " + SHOW;
+
+  var items = [];
+  var seen = null;       // Set of keys already displayed; null until first successful load
+  var highlight = {};    // key -> time highlighted
+  var soundOn = false, audioCtx = null;
+  var wakeLock = null, wantWake = false;
+  var clearedEl = document.getElementById("cleared");
+
+  // "Clear the deck": the backend may send cutoff (ISO time) and done (ids tapped done on the admin panel).
+  // Older backends send neither, and then nothing is filtered.
+  function afterCutoff(r, cutoff) {
+    if (!cutoff) return true;
+    var t = Date.parse(r.timestamp);
+    return isNaN(t) ? false : t > cutoff;
+  }
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function keyOf(r) { return String(r.kind || "") + "|" + String(r.timestamp || "") + "|" + String(r.song || r.occasion || "") + "|" + String(r.name || ""); }
+  function firstName(n) {
+    n = String(n || "").trim();
+    if (!n || n.indexOf("@") !== -1) return "";   // never show an email
+    return n.split(/\s+/)[0].replace(/^@/, "").slice(0, 24);
+  }
+  function ago(ts) {
+    var t = Date.parse(ts);
+    if (isNaN(t)) return "";
+    var m = Math.floor((Date.now() - t) / 60000);
+    if (m < 1) return "just now";
+    if (m < 60) return m + (m === 1 ? " min ago" : " mins ago");
+    var h = Math.floor(m / 60);
+    return h + (h === 1 ? " hr ago" : " hrs ago");
+  }
+
+  function render() {
+    var now = Date.now();
+    listEl.innerHTML = items.map(function (r) {
+      var k = keyOf(r);
+      var isNew = highlight[k] && now - highlight[k] < 20000;
+      if (r.kind === "shoutout") {
+        return '<li class="req shout' + (isNew ? " new" : "") + '"><div class="tag">Shout-out &middot; ' + esc(r.occasion) + '</div>' +
+          '<div class="song">' + esc(r.name) + '</div>' +
+          '<div class="age">' + esc(ago(r.timestamp)) + '</div>' +
+          (r.note ? '<div class="meta">' + esc(r.note) + '</div>' : '') + '</li>';
+      }
+      var who = firstName(r.name);
+      var writeIn = window.firesideIsListed ? !window.firesideIsListed(r.song) : false;
+      var art = !writeIn && window.firesideArtist ? window.firesideArtist(r.song) : "";
+      return '<li class="req' + (isNew ? " new" : "") + (writeIn ? " writein" : "") + '"><div class="song">' + esc(r.song) + (writeIn ? '<span class="witag">write-in</span>' : (art ? '<span class="artist">' + esc(art) + '</span>' : '')) + '</div>' +
+        '<div class="age">' + esc(ago(r.timestamp)) + '</div>' +
+        (who ? '<div class="meta">from <span class="who">' + esc(who) + '</span></div>' : '') + '</li>';
+    }).join("");
+    emptyEl.hidden = items.length > 0;
+    countEl.textContent = items.length ? items.length + (items.length === 1 ? " item" : " items") : "";
+  }
+
+  function note(msg) { noteEl.hidden = !msg; noteEl.textContent = msg || ""; }
+
+  function load() {
+    function getFeed(show) {
+      return fetch(EP + "?action=requests&show=" + encodeURIComponent(show) + "&_=" + Date.now(), { method: "GET", cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    }
+    // Also pull "general" rows (fans who opened /showtime with no ?show=) from the show day or the day before.
+    var wantGeneral = SHOW !== "general" && !!window.fcNearShowDay;
+    return Promise.all([getFeed(SHOW), wantGeneral ? getFeed("general") : Promise.resolve(null)])
+      .then(function (both) {
+        var res = both[0], gen = both[1];
+        // The backend already resolves "general" to the active show, so for a dated show that second answer is the same rows. Only merge when it is a different show.
+        if (res && res.ok && Array.isArray(res.requests) && gen && gen.ok && Array.isArray(gen.requests) && gen.show !== res.show) {
+          var extra = gen.requests.filter(function (r) { return window.fcNearShowDay(r.timestamp, SHOW); })
+            .map(function (r) { var c = {}; for (var k in r) c[k] = r[k]; c.general = true; return c; });
+          var have = {}; res.requests.forEach(function (r) { have[keyOf(r)] = true; });
+          extra = extra.filter(function (r) { return !have[keyOf(r)]; });
+          res = { ok: true, requests: res.requests.concat(extra), cutoff: res.cutoff, done: res.done };
+        }
+        return res;
+      })
+      .then(function (res) {
+        if (!res || !res.ok || !Array.isArray(res.requests)) {
+          note("Can't reach the request list right now. Retrying…");
+          updatedEl.textContent = "Last try " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+          return;
+        }
+        note("");
+        // Only song, first name and timestamp are used. Anything else in the response is ignored.
+        var cutoff = res.cutoff ? Date.parse(res.cutoff) : 0;
+        if (isNaN(cutoff)) cutoff = 0;
+        var doneSet = {};
+        (Array.isArray(res.done) ? res.done : []).forEach(function (id) { doneSet[String(id)] = true; });
+        if (cutoff) {
+          clearedEl.hidden = false;
+          clearedEl.textContent = "Deck cleared at " + new Date(cutoff).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ". Showing what came in after that.";
+        } else { clearedEl.hidden = true; }
+        var next = res.requests.slice(0, 50).map(function (r) {
+          if (r.kind === "shoutout") {
+            return { kind: "shoutout", name: String(r.name || "").slice(0, 40), occasion: String(r.occasion || "").slice(0, 40), note: String(r.note || "").slice(0, 120), timestamp: String(r.timestamp || "") };
+          }
+          return { kind: "request", song: String(r.song || "").slice(0, 120), name: firstName(r.name), timestamp: String(r.timestamp || ""), general: !!r.general };
+        }).filter(function (r) { return r.kind === "shoutout" ? r.name : r.song; })
+          .filter(function (r) { return afterCutoff(r, cutoff) && !doneSet[keyOf(r)]; });
+        next.sort(function (a, b) { return (Date.parse(b.timestamp) || 0) - (Date.parse(a.timestamp) || 0); });
+        var fresh = [];
+        if (seen === null) {
+          seen = {};
+          next.forEach(function (r) { seen[keyOf(r)] = true; });
+        } else {
+          next.forEach(function (r) {
+            var k = keyOf(r);
+            if (!seen[k]) { seen[k] = true; fresh.push(k); }
+          });
+        }
+        items = next;
+        if (fresh.length) {
+          fresh.forEach(function (k) { highlight[k] = Date.now(); });
+          chime();
+          try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
+        }
+        render();
+        updatedEl.textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+      })
+      .catch(function () {
+        note("Couldn't reach the request feed. Retrying in 15 seconds.");
+      });
+  }
+
+  // ---- soft chime (needs one tap to enable, per browser rules) ----
+  function chime() {
+    if (!soundOn || !audioCtx) return;
+    try {
+      var t0 = audioCtx.currentTime;
+      [[880, 0], [1318.5, 0.18]].forEach(function (n) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = n[0];
+        g.gain.setValueAtTime(0.0001, t0 + n[1]);
+        g.gain.exponentialRampToValueAtTime(0.25, t0 + n[1] + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + 0.9);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t0 + n[1]); o.stop(t0 + n[1] + 1);
+      });
+    } catch (e) {}
+  }
+  soundBtn.addEventListener("click", function () {
+    soundOn = !soundOn;
+    if (soundOn) {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        chime();
+      } catch (e) {}
+    }
+    soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    soundBtn.textContent = soundOn ? "Chime on" : "Turn on chime";
+  });
+
+  // ---- keep screen awake ----
+  function requestWake() {
+    if (!("wakeLock" in navigator)) { wakeBtn.textContent = "Keep awake not supported"; return; }
+    navigator.wakeLock.request("screen").then(function (wl) {
+      wakeLock = wl;
+      wakeBtn.setAttribute("aria-pressed", "true");
+      wakeBtn.textContent = "Screen stays awake";
+      wl.addEventListener("release", function () {
+        wakeLock = null;
+        if (!wantWake) { wakeBtn.setAttribute("aria-pressed", "false"); wakeBtn.textContent = "Keep screen awake"; }
+      });
+    }).catch(function () { wakeBtn.textContent = "Couldn't keep awake, tap again"; });
+  }
+  wakeBtn.addEventListener("click", function () {
+    wantWake = !wantWake;
+    if (wantWake) requestWake();
+    else if (wakeLock) wakeLock.release();
+    else { wakeBtn.setAttribute("aria-pressed", "false"); wakeBtn.textContent = "Keep screen awake"; }
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") {
+      if (wantWake && !wakeLock) requestWake();
+      load();
+    }
+  });
+
+  document.getElementById("refresh-btn").addEventListener("click", load);
+  setInterval(function () { if (!document.hidden) load(); }, REFRESH_MS);
+  setInterval(render, 30000); // keep "mins ago" current
+  load();
+  // Try for the wake lock right away; if the browser wants a tap, the button is there.
+  wantWake = true;
+  requestWake();
+})();
+</script>
+<script>window.fcApp.splashWhen(function(){return document.getElementById("updated").textContent!=="Loading..."});window.fcApp.pullToRefresh(function(){document.getElementById("refresh-btn").click()});</script>
+</body>
+</html>

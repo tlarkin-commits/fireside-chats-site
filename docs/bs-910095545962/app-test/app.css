@@ -1,0 +1,46 @@
+/* Fireside Chats Band app (test path). Shared by launcher, board, admin, songbook. */
+html{-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent}
+body.fc-app{-webkit-touch-callout:none;padding-left:max(14px,env(safe-area-inset-left))!important;padding-right:max(14px,env(safe-area-inset-right))!important}
+body.fc-app.fc-board,body.fc-app.fc-admin,body.fc-app.fc-launcher{padding-top:0!important}
+body.fc-app.fc-songbook{padding-top:0!important}
+body.fc-app input,body.fc-app textarea{-webkit-touch-callout:default;font-size:16px}
+body.fc-app a,body.fc-app button{-webkit-user-select:none;user-select:none}
+body.fc-app::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#0b0908);z-index:60;pointer-events:none}
+body.fc-songbook .top{top:env(safe-area-inset-top)!important}
+body.fc-app .bar{padding-left:max(10px,env(safe-area-inset-left))!important;padding-right:max(10px,env(safe-area-inset-right))!important}
+.fcnav{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 0 8px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:.85rem;color:#bfae9f;flex-wrap:wrap}
+.fcnav a,.fcnav button{font:inherit;font-weight:700;color:#f6ece2;background:#1e1714;border:1px solid rgba(246,236,226,.22);border-radius:999px;padding:7px 13px;text-decoration:none;cursor:pointer;line-height:1.1}
+.fcnav .sp{flex:1}
+.fcnav .chip{color:#f2b646;max-width:78vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcnav .off{color:#ff8f7a;font-weight:800}
+.fcnav .inst{background:linear-gradient(135deg,#f2b646,#e8642a);color:#1a0f0a;border-color:transparent}
+body.fc-songbook .fcnav{padding-bottom:0}
+#fcsplash{position:fixed;inset:0;z-index:100;background:#0b0908;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .28s ease;color:#f6ece2;font-family:"Bebas Neue",Impact,sans-serif;letter-spacing:.08em}
+#fcsplash.gone{opacity:0;pointer-events:none}
+#fcsplash img{width:112px;height:112px;border-radius:25%;box-shadow:0 0 60px rgba(232,100,42,.45);animation:fcbreath 1.6s ease-in-out infinite}
+#fcsplash span{font-size:1.5rem;color:#f2b646}
+@keyframes fcbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+#fcptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);transform:translate(-50%,-80px);z-index:70;background:#1e1714;color:#f2b646;border:1px solid rgba(242,182,70,.5);border-radius:999px;padding:8px 16px;font:700 .85rem Inter,system-ui,sans-serif;transition:transform .15s;pointer-events:none}
+#fcptr.on{transform:translate(-50%,0)}
+#fctoast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:80;background:#2a1d0c;border:2px solid #f2b646;color:#fff3d6;border-radius:14px;padding:14px 16px;font:700 1rem Inter,system-ui,sans-serif;text-align:center}
+.fckeyform{display:flex;flex-direction:column;gap:10px;align-items:stretch;max-width:340px;width:100%;margin:6px auto 0}
+.fckeyform input{padding:14px;border-radius:12px;border:1px solid rgba(246,236,226,.3);background:#120d0b;color:#f6ece2}
+.fckeyform button{font:800 1rem Inter,system-ui,sans-serif;padding:14px;border-radius:12px;border:0;background:linear-gradient(135deg,#f2b646,#e8642a);color:#1a0f0a}
+.fckeymsg{color:#ff8f7a;font-size:.9rem;min-height:1.2em}
+/* launcher */
+body.fc-launcher{background:#0b0908;color:#f6ece2;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;margin:0;padding-bottom:calc(30px + env(safe-area-inset-bottom))!important}
+.lhead{text-align:center;padding:calc(env(safe-area-inset-top) + 22px) 0 6px}
+.lhead h1{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:clamp(2.6rem,12vw,3.6rem);letter-spacing:.06em;margin:0;line-height:1}
+.lhead h1 span{color:#f2b646}
+.lhead p{margin:6px 0 0;color:#bfae9f}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:520px;margin:18px auto 0}
+.tile{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 10px 16px;border-radius:22px;background:#17110e;border:1px solid rgba(255,236,214,.12);text-decoration:none;color:#f6ece2;text-align:center;min-height:190px;justify-content:center;transition:transform .08s}
+.tile:active{transform:scale(.96);background:#21170f}
+.tile img{width:96px;height:96px;border-radius:22.5%;object-fit:cover;aspect-ratio:1/1}
+.tile b{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:1.9rem;letter-spacing:.05em;line-height:1}
+.tile small{color:#bfae9f;font-size:.8rem}
+.tile.fan{grid-column:1/-1;min-height:0;flex-direction:row;gap:14px;padding:14px 18px;text-align:left;justify-content:flex-start}
+.tile.fan img{width:56px;height:56px}
+.panel{max-width:520px;margin:18px auto 0;padding:14px 16px;border-radius:16px;background:#120d0b;border:1px solid rgba(255,236,214,.1);color:#bfae9f;font-size:.92rem;line-height:1.5}
+.panel b{color:#f6ece2}
+.panel button{font:inherit;font-weight:700;color:#f6ece2;background:#1e1714;border:1px solid rgba(246,236,226,.25);border-radius:999px;padding:8px 14px;margin:6px 6px 0 0}
