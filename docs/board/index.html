@@ -159,7 +159,7 @@ li.req.shout.new{animation:flashg 6s ease-out 1}
       })
       .then(function (res) {
         if (!res || !res.ok || !Array.isArray(res.requests)) {
-          note("The request feed isn't answering yet. If this keeps up, the Apps Script may need its update deployed.");
+          note("Can't reach the request list right now. Retrying…");
           updatedEl.textContent = "Last try " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
           return;
         }
