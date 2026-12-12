@@ -292,8 +292,9 @@ li.song .artist{font-size:.82rem;font-weight:500}
     var el = $("deck-msg");
     el.hidden = !msg;
     el.innerHTML = msg ? esc(msg) + (undo ? ' <button type="button" id="unclear-btn">Undo clear</button>' : "") : "";
+    el.setAttribute("data-clear", msg && undo ? "1" : "");
     var u = $("unclear-btn");
-    if (u) u.addEventListener("click", function () { deckCall("unclear"); });
+    if (u) u.addEventListener("click", function () { deckCall("unclear").then(function () { deckMsg(""); load(); }); });
   }
   function deckCall(action, extra) {
     if (!KEY) return Promise.resolve(null);
@@ -461,6 +462,7 @@ li.song .artist{font-size:.82rem;font-weight:500}
 
     renderSet(cutoff);
     if (cutoff && $("deck-msg").hidden) deckMsg("Deck cleared at " + clock(cutoff) + ". Lists show what came in after that.", !!(data && data.canUndo));
+    else if (!cutoff && $("deck-msg").getAttribute("data-clear") === "1") deckMsg("");   // clear was undone elsewhere: drop the stale banner
 
     var sg = data.signups || [];
     $("c-names").textContent = sg.length ? sg.length + " raffle entries" : "";
