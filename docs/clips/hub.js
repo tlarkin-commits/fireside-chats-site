@@ -512,7 +512,133 @@
     if (pct != null) item.el.querySelector(".bar i").style.width = Math.max(0, Math.min(100, pct)) + "%";
   }
 
+
+  /* ---- FCB-30: direct-to-Drive path ----
+     The Apps Script only opens a Drive resumable session (resumable_start). The phone then PUTs 8 MB chunks
+     straight to Google's upload server, so the bytes skip the script and the base64 step entirely.
+     If anything about the direct path fails, the same file falls back to the relay path above
+     (start/chunk/status), resuming from wherever Drive got to, so the fan never has to do anything. */
+  var DIRECT_OFF = false;            // flips on after a CORS/network failure; the rest of this visit uses the relay
+  var DEBUG = /(?:^|[?&])debug=1(?:&|$)/.test(location.search);
+
+  function putChunk(item, from, to) {
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open("PUT", item.uploadUrl, true);
+      xhr.setRequestHeader("Content-Range", "bytes " + from + "-" + (to - 1) + "/" + item.file.size);
+      xhr.timeout = 120000;
+      xhr.upload.onprogress = function (e) {
+        if (!e.lengthComputable) return;
+        var pct = ((from + e.loaded) / item.file.size) * 100;
+        setState(item, Math.round(pct) + "%", pct);
+      };
+      xhr.onload = function () {
+        var st = xhr.status;
+        if (st === 308) {
+          item.sawDrive = true;
+          var rg = null; try { rg = xhr.getResponseHeader("Range"); } catch (e) {}
+          var m = rg && /bytes=0-(\d+)/.exec(rg);
+          resolve({ ok: true, done: false, received: m ? Number(m[1]) + 1 : to });
+          return;
+        }
+        if (st === 200 || st === 201) {
+          item.sawDrive = true;
+          var j = {}; try { j = JSON.parse(xhr.responseText || "{}"); } catch (e) {}
+          resolve({ ok: true, done: true, fileId: j.id || "", received: item.file.size });
+          return;
+        }
+        var err = new Error("Drive said " + st);
+        err.status = st;
+        if (st === 404 || st === 410) err.expired = true;
+        reject(err);
+      };
+      xhr.onerror = function () { var e = new Error("Couldn't reach Google Drive."); e.network = true; reject(e); };
+      xhr.ontimeout = function () { var e = new Error("Upload timed out."); e.network = true; reject(e); };
+      xhr.send(item.file.slice(from, to));
+    });
+  }
+
+  async function uploadDirect(item) {
+    var file = item.file;
+    if (!item.uploadUrl) {
+      var who = fanInfo();
+      setState(item, "Starting…", 0);
+      var st = await call({ action: "resumable_start", origin: location.origin, name: file.name, size: file.size, mime: file.type || "", show: SHOW, fanName: who.fanName, email: who.email, igHandle: who.igHandle });
+      if (!st.ok || !st.uploadUrl) {
+        var e0 = new Error(st.error || "Direct upload isn't available.");
+        if (st.fatal) e0.fatal = true;          // bad file type/size: the relay would say the same thing
+        throw e0;
+      }
+      item.uploadId = st.uploadId; item.uploadUrl = st.uploadUrl; item.offset = 0;
+    }
+    while (true) {
+      if (item.offset >= file.size) {
+        // Every byte is up but Drive's final answer got lost: ask the script (it asks Drive server-side).
+        var cs = await call({ action: "status", uploadId: item.uploadId });
+        if (cs.ok && cs.done && cs.fileId) return cs;
+        if (cs.ok && typeof cs.received === "number" && cs.received < file.size) { item.offset = cs.received; continue; }
+        throw new Error("Upload didn't finish. Please try again.");
+      }
+      var end = Math.min(item.offset + CHUNK, file.size);
+      var attempt = 0, res = null;
+      while (true) {
+        try { res = await putChunk(item, item.offset, end); break; }
+        catch (err) {
+          if (err.expired) { item.uploadUrl = null; item.uploadId = null; item.offset = 0; item.restarts = (item.restarts || 0) + 1; if (item.restarts > 1) throw err; return uploadDirect(item); }
+          if (err.network && !item.sawDrive) { err.cors = true; throw err; }   // never got a word from Drive: CORS or blocked, use the relay
+          attempt++;
+          if (attempt > RETRIES) throw err;
+          setState(item, "Retrying…", (item.offset / file.size) * 100);
+          await wait(1000 * Math.pow(2, attempt - 1));
+          // Resync with what Drive really has before resending (the script asks Drive for us).
+          try {
+            var s2 = await call({ action: "status", uploadId: item.uploadId });
+            if (s2.ok && s2.done && s2.fileId) return s2;
+            if (s2.ok && typeof s2.received === "number") { item.offset = s2.received; end = Math.min(item.offset + CHUNK, file.size); }
+            else if (s2.expired) { item.uploadUrl = null; item.uploadId = null; item.offset = 0; return uploadDirect(item); }
+          } catch (e2) {}
+        }
+      }
+      if (res.done) {
+        if (res.fileId) return res;
+        item.offset = file.size;              // finished but no id in the body: the status call above confirms it
+        continue;
+      }
+      if (!(res.received > item.offset)) throw new Error("Drive didn't confirm that part of the upload.");
+      item.offset = res.received;
+      setState(item, Math.round((item.offset / file.size) * 100) + "%", (item.offset / file.size) * 100);
+    }
+  }
+
   async function uploadOne(item) {
+    var t0 = Date.now();
+    if (!item.mode) item.mode = DIRECT_OFF ? "relay" : "direct";
+    var res;
+    if (item.mode === "direct") {
+      try { res = await uploadDirect(item); }
+      catch (err) {
+        if (err && err.fatal) throw err;
+        if (err && err.cors) DIRECT_OFF = true;
+        item.mode = "relay";
+        item.uploadUrl = null;
+        // item.uploadId still points at the same Drive session, so the relay resumes it via status.
+        if (DEBUG) console.warn("[uploads] direct path failed, using relay:", err && err.message);
+      }
+    }
+    if (!res) res = await uploadRelay(item);
+    if (DEBUG) {
+      var secs = (Date.now() - t0) / 1000;
+      var line = document.createElement("p");
+      line.className = "up-debug";
+      line.style.cssText = "margin:4px 0 0;font-size:.78rem;color:#bfae9f";
+      line.textContent = item.mode + " · " + secs.toFixed(1) + " s · " + (item.file.size / 1048576 / secs).toFixed(2) + " MB/s";
+      item.el.appendChild(line);
+      console.log("[uploads]", JSON.stringify({ file: item.file.name, mb: +(item.file.size / 1048576).toFixed(1), mode: item.mode, seconds: +secs.toFixed(1) }));
+    }
+    return res;
+  }
+
+  async function uploadRelay(item) {
     var file = item.file;
     var who = fanInfo();
     setState(item, "Starting…", 0);
@@ -533,7 +659,7 @@
           return confirmDone(item, null);
         }
         if (ss.ok && typeof ss.received === "number") item.offset = ss.received;
-        else if (ss.expired) { item.uploadId = null; return uploadOne(item); }
+        else if (ss.expired) { item.uploadId = null; return uploadRelay(item); }
       } catch (e) {}
     }
 
@@ -552,7 +678,7 @@
             if (!advanced && !(res.done && res.fileId)) throw new Error("The server didn't confirm that part of the upload.");
             break;
           }
-          if (res.expired) { item.uploadId = null; item.offset = 0; return uploadOne(item); }
+          if (res.expired) { item.uploadId = null; item.offset = 0; return uploadRelay(item); }
           if (typeof res.expectedOffset === "number") { item.offset = res.expectedOffset; res = null; break; }
           throw new Error(res.error || "Upload failed.");
         } catch (err) {
@@ -565,7 +691,7 @@
             var s2 = await call({ action: "status", uploadId: item.uploadId });
             if (s2.ok && s2.done) { item.offset = file.size; finalRes = s2; res = s2; break; }
             if (s2.ok && s2.received !== item.offset) { item.offset = s2.received; res = null; break; }
-            if (s2.expired) { item.uploadId = null; item.offset = 0; return uploadOne(item); }
+            if (s2.expired) { item.uploadId = null; item.offset = 0; return uploadRelay(item); }
           } catch (e2) {}
         }
       }
