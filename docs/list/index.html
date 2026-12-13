@@ -152,10 +152,10 @@
 
   function clean(s, max) { return String(s || "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max || 200); }
   var params = new URLSearchParams(location.search);
-  // Show: honor ?show=X. With no ?show (or ?show=general) use "general" on purpose, and do NOT
-  // resolve it to the active show the way the hub does, so link signups don't mix into a show's data.
+  // Show: honor ?show=X when given. With no ?show, use "list" so link signups get their own bucket.
+  // (Not "general": the Apps Script maps a missing or "general" show to the active show.)
   var rawShow = clean(params.get("show"), 80).replace(/[^A-Za-z0-9._\- ]/g, "");
-  var SHOW = (!rawShow || rawShow.toLowerCase() === "general") ? "general" : rawShow;
+  var SHOW = rawShow || "list";
   // Source tag: "list", or "list:<src>" when the link carries ?src=instagram, ?src=text, etc.
   var src = clean(params.get("src") || params.get("utm_source"), 40).toLowerCase().replace(/[^a-z0-9._\-]/g, "");
   var PAGE = src ? "/" + SOURCE + "?src=" + src : "/" + SOURCE;
