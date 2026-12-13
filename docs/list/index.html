@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Get on the List | Fireside Chats</title>
+<meta name="description" content="Get on the Fireside Chats list and unlock a free song request voucher and a phone wallpaper. We'll let you know where we play next.">
+<link rel="canonical" href="https://firesidechatsoc.com/list">
+<meta name="theme-color" content="#0f0c0b">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Fireside Chats">
+<meta property="og:title" content="Get on the Fireside Chats list">
+<meta property="og:description" content="Drop your email and unlock a free song request voucher and a Fireside Chats phone wallpaper. We'll let you know where we play next.">
+<meta property="og:url" content="https://firesidechatsoc.com/list">
+<meta property="og:image" content="https://firesidechatsoc.com/img/og-preview-campfire.jpg">
+<meta property="og:image:secure_url" content="https://firesidechatsoc.com/img/og-preview-campfire.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fireside Chats playing on stage under blue and purple lights with a campfire in front">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Get on the Fireside Chats list">
+<meta name="twitter:description" content="Drop your email and unlock a free song request voucher and a Fireside Chats phone wallpaper. We'll let you know where we play next.">
+<meta name="twitter:image" content="https://firesidechatsoc.com/img/og-preview-campfire.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/Inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/BebasNeue-normal-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/extras.css">
+<style>
+.hub{position:relative;overflow:hidden;min-height:100vh;min-height:100svh;padding:22px 0 48px;
+  background:radial-gradient(900px 520px at 50% 0%,rgba(232,100,42,.30),transparent 62%),radial-gradient(700px 500px at 100% 60%,rgba(242,182,70,.10),transparent 60%),linear-gradient(180deg,#0b0908,#140f0d 60%,var(--bg))}
+.hub .wrap{max-width:520px;padding-left:18px;padding-right:18px}
+.hub-brand{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;font-family:"Bebas Neue",sans-serif;font-size:1.5rem;letter-spacing:.06em;margin-bottom:20px}
+.hub-brand img{filter:invert(62%) sepia(76%) saturate(1500%) hue-rotate(345deg) brightness(98%);height:26px;width:auto}
+.hub-head{text-align:center;margin-bottom:4px}
+.hub-head .kicker{margin-bottom:10px}
+.hub h1{font-size:clamp(3rem,13vw,4.6rem);line-height:.95}
+.hub h1 span{display:block;color:transparent;-webkit-text-stroke:2px var(--ember2);background:linear-gradient(180deg,var(--gold),var(--ember));-webkit-background-clip:text;background-clip:text}
+.hub-head .intro{margin:14px auto 0;max-width:420px}
+.card{background:rgba(30,23,20,.78);border:1px solid var(--line);border-radius:var(--r);padding:24px 20px 26px;margin-top:20px;box-shadow:0 24px 50px -24px rgba(0,0,0,.9)}
+.card h2{font-size:clamp(2.2rem,8vw,2.8rem);margin-bottom:8px}
+.card .blurb{color:var(--soft);margin:0 0 18px}
+.hub form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.hub .field{min-width:0}
+.hub .field input{width:100%;min-width:0;box-sizing:border-box;font-size:16px}
+.hub .btn{width:100%;padding:17px 22px;font-size:1.02rem;box-sizing:border-box}
+.hub .btn-xl{padding:20px 24px;font-size:1.15rem}
+.msg{margin:0;min-height:0;font-weight:600}
+.msg.ok{color:#7fd69b}.msg.err{color:#ff8f7a}
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+.loot-hello{font-family:"Bebas Neue",sans-serif;font-size:2.2rem;letter-spacing:.03em;margin:0 0 4px;color:var(--gold);text-align:center}
+.loot .blurb{text-align:center}
+.reward-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.reward{text-align:center}
+.reward h3{font-size:1.6rem;margin-bottom:10px}
+.reward figure{margin:0 auto 12px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,236,214,.12),0 14px 30px -14px rgba(0,0,0,.9)}
+.reward figure img{display:block;width:100%;height:auto;object-fit:contain}
+.reward.wp figure{max-width:200px}
+.reward.wp figure img{aspect-ratio:1290/2796}
+.reward.vc figure{max-width:290px}
+.reward.vc figure img{aspect-ratio:1200/1840}
+.reward .tip{margin:10px 0 0;color:var(--soft);font-size:.84rem}
+.reward .tip b{color:var(--text)}
+.follow-after{margin-top:26px;padding-top:22px;border-top:1px solid var(--line);text-align:center}
+.follow-after p{margin:0 0 12px;color:var(--soft)}
+.hub .follow-after .btn-ig{padding:20px 22px;font-size:1.12rem}
+.hub-foot{margin-top:30px;text-align:center;color:var(--soft);font-size:.92rem}
+.hub-foot a{color:var(--ember2);font-weight:600}
+[hidden]{display:none!important}
+@media (max-width:560px){
+  .reward-grid{grid-template-columns:1fr;gap:26px}
+  .reward.wp figure{max-width:220px}
+  .reward.vc figure{max-width:320px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="ig-logo" viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 4.8a5 5 0 100 10 5 5 0 000-10zm0 8.2a3.2 3.2 0 110-6.4 3.2 3.2 0 010 6.4zm5.2-9.6a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4z"/></symbol></svg>
+<main class="hub">
+  <div class="wrap">
+    <a class="hub-brand" href="/" aria-label="Fireside Chats home"><img src="/img/logo.png" alt="" width="22" height="28"><span>Fireside Chats</span></a>
+    <div class="hub-head">
+      <p class="kicker">The list</p>
+      <h1>Get on the list.<span>We'll bring the songs.</span></h1>
+      <p class="intro">Drop your email and we'll let you know where we play next. First, a little something for you.</p>
+    </div>
+
+    <section class="card" id="join" aria-labelledby="join-h">
+      <div id="join-form-wrap">
+        <h2 id="join-h">Join the crew</h2>
+        <p class="blurb">Sign up and unlock a <b>free song request voucher</b> (good for one song request OR a personal photo with the band) and a <b>phone wallpaper</b>. We'll also let you know where we play next.</p>
+        <form id="join-form" novalidate>
+          <div class="field">
+            <label for="join-email">Email</label>
+            <input id="join-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="you@email.com" required>
+          </div>
+          <div class="field">
+            <label for="join-name">Name or IG handle <span class="opt">(optional)</span></label>
+            <input id="join-name" name="name" type="text" autocomplete="nickname" autocapitalize="none" maxlength="80" placeholder="@yourhandle">
+          </div>
+          <div class="hp" aria-hidden="true"><label for="join-website">Website</label><input id="join-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+          <button class="btn btn-primary btn-xl" type="submit">Get on the list</button>
+          <p class="msg" id="join-msg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="loot" id="loot" hidden>
+        <p class="loot-hello" id="loot-hello">You're in. Here's your loot.</p>
+        <p class="blurb">Screenshot the voucher, save the wallpaper, and enjoy.</p>
+        <div class="reward-grid">
+          <div class="reward vc">
+            <h3>Free song request</h3>
+            <figure><img src="/thanks/img/fireside-chats-song-request-voucher.jpg" width="1200" height="1840" alt="Fireside Chats free song request voucher"></figure>
+            <a class="btn btn-ghost" href="/thanks/img/fireside-chats-song-request-voucher.jpg" download="fireside-chats-song-request-voucher.jpg">Download voucher</a>
+            <p class="tip"><b>Screenshot this voucher</b> and show it to the band at any Fireside Chats show.</p>
+          </div>
+          <div class="reward wp">
+            <h3>Phone wallpaper</h3>
+            <figure><img src="/thanks/img/fireside-chats-wallpaper.jpg" width="1290" height="2796" alt="Fireside Chats phone wallpaper"></figure>
+            <a class="btn btn-primary" href="/thanks/img/fireside-chats-wallpaper.jpg" download="fireside-chats-wallpaper.jpg">Download wallpaper</a>
+            <p class="tip">On an iPhone? <b>Press and hold the picture</b>, then tap <b>Save to Photos</b>.</p>
+          </div>
+        </div>
+        <div class="follow-after">
+          <p>Show clips, upcoming dates, and the occasional bad decision.</p>
+          <a class="btn btn-ig btn-xl" href="https://www.instagram.com/firesidechatsband/" target="_blank" rel="noopener"><svg class="ig" aria-hidden="true" focusable="false"><use href="#ig-logo"/></svg> Follow @firesidechatsband</a>
+        </div>
+      </div>
+    </section>
+
+    <p class="hub-foot"><a href="/">Back to firesidechatsoc.com</a></p>
+  </div>
+</main>
+
+<script>
+/* /list: short fan email-signup link. Same signup call as the fan hub's "Join the crew"
+   (hub.js submitJoin): POST {action:"entry", email, name, show, page} to the live Apps Script,
+   which logs the row to the fan entries sheet. Falls back to the hub's Google Form post if the
+   script can't be reached. No scan ping here, so opening the link doesn't count as a show scan. */
+(function () {
+  "use strict";
+  var ENDPOINT = "https://script.google.com/macros/s/AKfycbw6AMK3B83v71-Tm1PTsu7wUVkOd9XBDLQPM3J8cczeMX-7WF2hWsb57YL_5fBe7O5C/exec";
+  var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdDR0Jv7Jva0HZbnSauQQSZjlvZyTYTA5w4pmDsG-Bfzjb8GQ/formResponse";
+  var FIELDS = { email: "entry.347155915", name: "entry.1540328997", show: "entry.194698200", type: "entry.1201806802", page: "entry.1366739147" };
+  var SOURCE = "list";            // source tag, stored in the sheet's "page" column
+  var LS_FAN = "fc_fan", LS_UNLOCK = "fc_loot_unlocked";
+
+  function clean(s, max) { return String(s || "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max || 200); }
+  var params = new URLSearchParams(location.search);
+  // Show: honor ?show=X. With no ?show (or ?show=general) use "general" on purpose, and do NOT
+  // resolve it to the active show the way the hub does, so link signups don't mix into a show's data.
+  var rawShow = clean(params.get("show"), 80).replace(/[^A-Za-z0-9._\- ]/g, "");
+  var SHOW = (!rawShow || rawShow.toLowerCase() === "general") ? "general" : rawShow;
+  // Source tag: "list", or "list:<src>" when the link carries ?src=instagram, ?src=text, etc.
+  var src = clean(params.get("src") || params.get("utm_source"), 40).toLowerCase().replace(/[^a-z0-9._\-]/g, "");
+  var PAGE = src ? "/" + SOURCE + "?src=" + src : "/" + SOURCE;
+
+  function getJSON(key) { try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; } }
+  function setJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+
+  var form = document.getElementById("join-form");
+  var wrap = document.getElementById("join-form-wrap");
+  var msg = document.getElementById("join-msg");
+  var loot = document.getElementById("loot");
+
+  function showLoot() {
+    wrap.hidden = true;
+    loot.hidden = false;
+    var f = getJSON(LS_FAN) || {};
+    var n = f.name && f.name.charAt(0) !== "@" ? f.name.split(" ")[0] : "";
+    document.getElementById("loot-hello").textContent = n ? "You're in, " + n + ". Here's your loot." : "You're in. Here's your loot.";
+  }
+  try { if (localStorage.getItem(LS_UNLOCK)) showLoot(); } catch (e) {}
+
+  function formFallback(email, name) {
+    var body = new URLSearchParams();
+    body.set(FIELDS.type, "entry");
+    body.set(FIELDS.show, SHOW);
+    body.set(FIELDS.page, PAGE);
+    body.set(FIELDS.email, email);
+    if (name) body.set(FIELDS.name, name);
+    try {
+      fetch(FORM_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" }, body: body.toString(), keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (form.website && form.website.value) return; // bot trap
+    var emailEl = document.getElementById("join-email");
+    var email = clean(emailEl.value, 120);
+    var name = clean(document.getElementById("join-name").value, 80);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      msg.className = "msg err";
+      msg.textContent = "That email looks a little off. Mind checking it?";
+      emailEl.focus();
+      return;
+    }
+    fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "entry", email: email, name: name, show: SHOW, page: PAGE }),
+      redirect: "follow"
+    }).then(function (r) { return r.json(); })
+      .then(function (res) { if (!res || !res.ok || (res.logged === false && !res.stopped)) formFallback(email, name); })
+      .catch(function () { formFallback(email, name); });
+    setJSON(LS_FAN, { email: email, name: name });
+    try { localStorage.setItem(LS_UNLOCK, "1"); } catch (e2) {}
+    showLoot();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+})();
+<\/script>
+</body>
+</html>
