@@ -200,6 +200,8 @@
 .ask-sub{font-size:1.12rem;font-weight:600;margin:0 0 6px}
 .ask-fine{color:var(--soft);font-size:.88rem;margin:0 0 14px}
 .act-state{animation:afterIn .45s ease both}
+.act-fire .firestage{margin:0 0 6px}
+.act-fire .msg{text-align:center;min-height:1.4em}
 .skip-btn{background:none;border:0;color:var(--soft);font:inherit;font-size:.92rem;text-decoration:underline;cursor:pointer;justify-self:center;padding:8px;min-height:40px}
 .again{display:block;margin:16px auto 0;background:none;border:0;color:var(--ember2);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:8px}
 .done-actions{display:grid;gap:10px;margin-top:14px}
@@ -336,6 +338,15 @@
         </div>
       </div>
 
+      <!-- After a request: the fire burn plays right here in the card -->
+      <div class="act-state act-fire" id="act-fire" hidden>
+        <div class="firestage" id="firestage" aria-hidden="true">
+          <div class="slip" id="slip"><span id="slip-text"></span></div>
+          <canvas id="fire-canvas" width="360" height="230"></canvas>
+        </div>
+        <p class="msg" id="fire-msg" role="status" aria-live="polite"></p>
+      </div>
+
       <!-- After a send: the email ask -->
       <div class="act-state" id="act-ask" hidden>
         <p class="ask-h" id="ask-h">Your request is in.</p>
@@ -390,7 +401,7 @@
     <p class="getlist" id="getlist-wrap">Just here for updates? <a id="get-list" href="#act">Get on the list</a></p>
 
     <details class="more" id="more">
-      <summary><span><span class="more-t">More fun stuff</span><span class="more-s">Photos, raffle, set-list voting, the fire pit, show dates</span></span>
+      <summary><span><span class="more-t">More fun stuff</span><span class="more-s">Photos, raffle, set-list voting, show dates</span></span>
         <svg class="more-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
 
       <p class="gal-top"><a class="btn btn-ghost" id="gal-link" href="/gallery/">See tonight's photos &rsaquo;</a></p>
@@ -407,17 +418,6 @@
         document.addEventListener("DOMContentLoaded", set); window.addEventListener("load", set);
       })();
       </script>
-
-      <section class="card" id="firepit" aria-labelledby="fire-h">
-        <span class="num">Suggestion box</span>
-        <h2 id="fire-h">The fire pit</h2>
-        <p class="blurb">Every request you send goes straight into the fire.</p>
-        <div class="firestage" id="firestage" aria-hidden="true">
-          <div class="slip" id="slip"><span id="slip-text"></span></div>
-          <canvas id="fire-canvas" width="360" height="230"></canvas>
-        </div>
-        <p class="msg" id="fire-msg" role="status" aria-live="polite"></p>
-      </section>
 
       <a class="raffle" href="#join" aria-label="Personal serenade raffle: join the crew to enter">
       <span class="raffle-tag">Tonight only &middot; raffle</span>

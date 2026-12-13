@@ -169,6 +169,55 @@
 .ig-field.need label{color:var(--gold)}
 .ig-field.need input{border-color:var(--ember2);box-shadow:0 0 0 4px rgba(232,100,42,.18)}
 .sl-artist{color:var(--soft, #bfae9f);font-weight:500;font-size:.86em}
+
+/* ===== funnel preview ===== */
+.hub{padding-top:16px}
+.hub-brand{margin-bottom:12px}
+.hub-head{margin-bottom:16px}
+.hub h1{font-size:clamp(2.5rem,10.5vw,4rem);line-height:.95}
+.hub h1 span{-webkit-text-stroke:1.5px var(--ember2)}
+.hub-head .intro{margin:10px auto 0;font-size:1rem}
+.act{margin-top:0;padding:18px 16px 20px;border-color:rgba(232,100,42,.45)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;margin:0 0 16px;border-radius:14px;background:rgba(15,12,11,.7);border:1px solid var(--line)}
+.tab{font:inherit;font-weight:700;font-size:.86rem;letter-spacing:.02em;line-height:1.15;color:var(--soft);background:transparent;border:0;border-radius:10px;padding:12px 6px;min-height:48px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:background .2s,color .2s}
+.tab svg{width:20px;height:20px;flex:none}
+.tab[aria-selected="true"]{background:linear-gradient(135deg,var(--gold),var(--ember));color:#1a0f0a}
+.tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.act h2{font-size:clamp(2rem,8vw,2.5rem);margin-bottom:6px}
+.act .blurb{margin:0 0 14px;font-size:.96rem}
+.act .fineprint{margin-top:12px;font-size:.78rem}
+.act .tiny{margin:10px 0 0;font-size:.82rem;color:var(--soft)}
+.act .pick{margin-top:2px}
+.act .ig-field{margin-top:14px}
+.act .who{margin-top:12px}
+.act details.crewd{margin-top:12px}
+.act details.crewd>summary{cursor:pointer;color:var(--soft);font-size:.92rem;font-weight:600}
+.act .crew{margin:10px 0 0}
+.ask-h{font-family:"Bebas Neue",sans-serif;font-size:clamp(2rem,8.5vw,2.6rem);letter-spacing:.03em;line-height:1;margin:0 0 6px;color:var(--gold)}
+.ask-sub{font-size:1.12rem;font-weight:600;margin:0 0 6px}
+.ask-fine{color:var(--soft);font-size:.88rem;margin:0 0 14px}
+.act-state{animation:afterIn .45s ease both}
+.act-fire .firestage{margin:0 0 6px}
+.act-fire .msg{text-align:center;min-height:1.4em}
+.skip-btn{background:none;border:0;color:var(--soft);font:inherit;font-size:.92rem;text-decoration:underline;cursor:pointer;justify-self:center;padding:8px;min-height:40px}
+.again{display:block;margin:16px auto 0;background:none;border:0;color:var(--ember2);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:8px}
+.done-actions{display:grid;gap:10px;margin-top:14px}
+.done-actions .btn{width:100%}
+.hub .done-loot{margin-top:22px;padding-top:6px;border-top:1px solid var(--line)}
+.getlist{text-align:center;margin:14px 0 0;color:var(--soft);font-size:.95rem}
+.getlist a{color:var(--ember2);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:8px 4px;display:inline-block}
+.more{margin-top:22px}
+.more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:var(--r);background:rgba(30,23,20,.78);border:1px solid var(--line);min-height:56px}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.more-t{font-family:"Bebas Neue",sans-serif;font-size:1.9rem;letter-spacing:.04em;line-height:1;display:block}
+.more-s{display:block;color:var(--soft);font-size:.84rem;margin-top:3px}
+.more-chev{flex:none;width:26px;height:26px;transition:transform .25s;color:var(--gold)}
+.more[open]>summary .more-chev{transform:rotate(180deg)}
+.more[open]>summary{margin-bottom:6px}
+.more .gal-top{margin-top:16px;max-width:none}
+.act .btn-ig{font-size:1rem;white-space:nowrap;gap:10px;padding:19px 12px;justify-content:center}
+.act .btn-ig .ig{flex:none}
 </style>
 </head>
 <body>
@@ -179,74 +228,154 @@
     <div class="hub-head">
       <p class="kicker">Show night HQ<span id="show-label"></span></p>
       <h1>You found<span>the good stuff.</span></h1>
-      <p class="intro">Request a song, feed it to the fire, and watch it burn. Then send us your clips and follow along for the next one.</p>
-      <p class="gal-top"><a class="btn btn-ghost" id="gal-link" href="/gallery/">See tonight's photos &rsaquo;</a></p>
-      <script>
-      // Gallery link carries the current show; no show (or "general") follows tonight's show, same as the rest of the hub.
-      (function () {
-        var a = document.getElementById("gal-link"); if (!a) return;
-        function set() {
-          var raw = ""; try { raw = String(new URLSearchParams(location.search).get("show") || "").trim().slice(0, 80).replace(/[^A-Za-z0-9._\- ]/g, ""); } catch (e) {}
-          var show = window.fcResolveShow ? window.fcResolveShow(raw) : ((!raw || raw.toLowerCase() === "general") ? "shamrock-2026-12-12" : raw);
-          a.href = "/gallery/?show=" + encodeURIComponent(show);
-        }
-        set(); a.addEventListener("click", set);
-        document.addEventListener("DOMContentLoaded", set); window.addEventListener("load", set);
-      })();
-      </script>
-      <nav class="jump" aria-label="On this page">
-        <a href="#request">Request</a><a href="#join">Join</a><a href="#footage">Clips</a><a href="#follow">Follow</a><a href="#shows">Shows</a><a href="#setlist">Set list</a>
-      </nav>
-      <p class="getlist"><a class="btn btn-list" id="get-list" href="#join">Get on the list</a></p>
+      <p class="intro">Request a song, shout out your people, or send us a pic. No email needed.</p>
     </div>
 
+    <!-- THE ONE CARD -->
+    <section class="card act" id="act" aria-label="Request a song, send a shout-out, or send a pic">
+      <div id="act-pick">
+        <div class="tabs" role="tablist" aria-label="What do you want to do?">
+          <button class="tab" type="button" role="tab" id="tab-request" data-panel="panel-request" aria-selected="true" aria-controls="panel-request"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Request a song</button>
+          <button class="tab" type="button" role="tab" id="tab-shout" data-panel="panel-shout" aria-selected="false" aria-controls="panel-shout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7"/></svg>Shout-out</button>
+          <button class="tab" type="button" role="tab" id="tab-pic" data-panel="panel-pic" aria-selected="false" aria-controls="panel-pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Send a pic</button>
+        </div>
 
-    <!-- 2. Request a song -->
-    <section class="card" id="request" aria-labelledby="request-h">
-      <span class="num">Start here &middot; no email needed</span>
-      <h2 id="request-h">Request a song</h2>
-      <p class="blurb">Pick one from our list, or choose "Something else…" and write in whatever you're dying to hear, then feed it to the fire. Cashing in your voucher? Tell the band in person too.</p>
-      <form id="request-form" novalidate>
-        <div class="field">
-          <label for="song-pick">From our list</label>
-          <select id="song-pick" name="song-pick"><option value="">Choose a song...</option></select>
-        </div>
-        <div class="field" id="song-other-wrap" hidden>
-          <label for="song-other">Your write-in <span class="opt">(the weirder the better)</span></label>
-          <input id="song-other" name="song-other" type="text" maxlength="80" placeholder="Something else entirely">
-        </div>
-        <div class="field">
-          <label for="song-name">Your first name <span class="opt">(optional, so the band knows who asked)</span></label>
-          <input id="song-name" name="song-name" type="text" maxlength="40" autocomplete="given-name" placeholder="First name">
-        </div>
-        <div class="hp" aria-hidden="true"><label for="request-website">Website</label><input id="request-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-        <button class="btn btn-primary" type="submit">Feed it to the fire</button>
-      </form>
-      <div class="firestage" id="firestage" aria-hidden="true">
-        <div class="slip" id="slip"><span id="slip-text"></span></div>
-        <canvas id="fire-canvas" width="360" height="230"></canvas>
-      </div>
-        <p class="msg" id="request-msg" role="status" aria-live="polite"></p>
-      <p class="fineprint">Fine print: No guarantee we will listen to you, or even hear you, since you probably did this while we're playing music and potentially several beers deep.</p>
-      <!-- Post-burn email ask: shown after the fire finishes the slip -->
-      <div class="afterburn" id="after-burn" hidden>
-        <div id="after-form-wrap">
-          <p class="afterburn-h">Want a little something back?</p>
-          <p class="blurb">Drop your email and we'll send you the free song request voucher and a phone wallpaper, you're automatically entered to win a personal serenade from the band, and you'll get the occasional heads-up about where we play next. No spam, we're too lazy.</p>
-          <form id="after-form" novalidate>
+        <!-- Request -->
+        <div class="panel" id="panel-request" role="tabpanel" aria-labelledby="tab-request">
+          <h2>Request a song</h2>
+          <p class="blurb">Pick one from our list, or choose "Something else…" and write in whatever you're dying to hear.</p>
+          <form id="request-form" novalidate>
             <div class="field">
-              <label for="after-email">Email</label>
-              <input id="after-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required>
+              <label for="song-pick">From our list</label>
+              <select id="song-pick" name="song-pick"><option value="">Choose a song...</option></select>
             </div>
-            <div class="hp" aria-hidden="true"><label for="after-website">Website</label><input id="after-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-            <button class="btn btn-primary" type="submit">Send me the loot</button>
-            <button class="afterburn-skip" id="after-skip" type="button">No thanks, just the song</button>
-            <p class="msg" id="after-msg" role="status" aria-live="polite"></p>
+            <div class="field" id="song-other-wrap" hidden>
+              <label for="song-other">Your write-in <span class="opt">(the weirder the better)</span></label>
+              <input id="song-other" name="song-other" type="text" maxlength="80" placeholder="Something else entirely">
+            </div>
+            <div class="field">
+              <label for="song-name">Your first name <span class="opt">(optional, so the band knows who asked)</span></label>
+              <input id="song-name" name="song-name" type="text" maxlength="40" autocomplete="given-name" placeholder="First name">
+            </div>
+            <div class="hp" aria-hidden="true"><label for="request-website">Website</label><input id="request-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+            <button class="btn btn-primary btn-xl" type="submit">Send my request</button>
+            <p class="msg" id="request-msg" role="status" aria-live="polite"></p>
+          </form>
+          <p class="fineprint">Fine print: No guarantee we will listen to you, or even hear you, since you probably did this while we're playing music and potentially several beers deep.</p>
+        </div>
+
+        <!-- Shout-out -->
+        <div class="panel shout" id="panel-shout" role="tabpanel" aria-labelledby="tab-shout" hidden>
+          <h2>Celebrating something?</h2>
+          <p class="blurb">Birthday, anniversary, bachelorette, new job, or just out of the house for once? Tell us who and why, and we'll try to give them a shout from the stage.</p>
+          <form id="shout-form" novalidate>
+            <div class="field">
+              <label for="shout-name">Who's it for? <span class="opt">(a person, a crew, or an event)</span></label>
+              <input id="shout-name" name="shout-name" type="text" maxlength="40" autocomplete="off" placeholder="Jenny, or the Acme holiday party">
+            </div>
+            <div class="field">
+              <label for="shout-occasion">What's the occasion?</label>
+              <select id="shout-occasion" name="shout-occasion">
+                <option value="Birthday">Birthday</option>
+                <option value="Anniversary">Anniversary</option>
+                <option value="Bachelor/ette">Bachelor/ette</option>
+                <option value="Engagement">Engagement</option>
+                <option value="Event or group">Event or group</option>
+                <option value="Just because">Just because</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="shout-note">Short note <span class="opt">(optional)</span></label>
+              <textarea id="shout-note" name="shout-note" rows="2" maxlength="120" placeholder="Turning 40, deny everything"></textarea>
+              <div class="count"><span id="shout-count">0</span>/120</div>
+            </div>
+            <div class="hp" aria-hidden="true"><label for="shout-website">Website</label><input id="shout-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+            <button class="btn btn-primary btn-xl" type="submit">Send my shout-out</button>
+            <p class="msg" id="shout-msg" role="status" aria-live="polite"></p>
           </form>
         </div>
-        <div id="after-loot" hidden>
-          <p class="loot-hello" id="after-hello">You're in. Here's your loot.</p>
-          <p class="blurb">Screenshot the voucher, save the wallpaper, and enjoy. You're in the Personal Serenade raffle too.</p>
+
+        <!-- Pic -->
+        <div class="panel" id="panel-pic" role="tabpanel" aria-labelledby="tab-pic" hidden>
+          <h2>Send us a pic of tonight</h2>
+          <p class="blurb">The best shots hit our Instagram story (@firesidechatsband) and we tag you. Fame, or at least 24 hours of it.</p>
+          <div id="uploader">
+            <label class="btn btn-primary btn-xl pick" id="pick-label" for="file-input">
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+              Pick photos &amp; videos</label>
+            <input id="file-input" type="file" multiple accept="image/*,video/*" class="hp-file">
+            <p class="fineprint" style="font-style:normal" id="upload-hint">Straight from your camera roll. No sign-in, no app. Up to 20 files, 2 GB each.</p>
+            <div class="field ig-field">
+              <label for="up-ig">Your Instagram @ <span class="opt" id="ig-opt">(optional, so we can tag you)</span></label>
+              <input id="up-ig" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="yourhandle">
+            </div>
+            <ul class="uploads" id="upload-list" aria-live="polite"></ul>
+            <p class="msg" id="upload-msg" role="status" aria-live="polite"></p>
+            <div class="soon" id="upload-soon" hidden>
+              <strong>Uploads opening soon.</strong> We're still hooking up the tape deck. Check back in a bit, and follow us on Instagram in the meantime.
+            </div>
+            <details class="who">
+              <summary>Add your name or email <span class="opt">(optional, so we can credit you)</span></summary>
+              <div class="who-grid">
+                <div class="field"><label for="up-name">Name</label><input id="up-name" type="text" autocomplete="nickname" placeholder="@yourhandle"></div>
+                <div class="field"><label for="up-email">Email</label><input id="up-email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com"></div>
+              </div>
+            </details>
+            <details class="who crewd">
+              <summary>Shooting video tonight? Join the crew</summary>
+              <div class="crew" id="crew-call">
+                <h3>Our professional video team is in Jamaica. Help us out!</h3>
+                <p>Grab your phone, shoot the show, send us the good stuff. Get credit (by @you) when we post it.</p>
+                <label class="crew-toggle" for="up-photog"><input id="up-photog" type="checkbox"><span>I'm on the crew tonight</span></label>
+                <p class="msg" id="photog-msg" role="status" aria-live="polite" style="margin:8px 0 0"></p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- After a request: the fire burn plays right here in the card -->
+      <div class="act-state act-fire" id="act-fire" hidden>
+        <div class="firestage" id="firestage" aria-hidden="true">
+          <div class="slip" id="slip"><span id="slip-text"></span></div>
+          <canvas id="fire-canvas" width="360" height="230"></canvas>
+        </div>
+        <p class="msg" id="fire-msg" role="status" aria-live="polite"></p>
+      </div>
+
+      <!-- After a send: the email ask -->
+      <div class="act-state" id="act-ask" hidden>
+        <p class="ask-h" id="ask-h">Your request is in.</p>
+        <p class="ask-sub" id="ask-sub">Want tonight's photos? Drop your email.</p>
+        <p class="ask-fine">You'll unlock a free song request voucher and a phone wallpaper, and you're entered to win a personal serenade from the band. No spam, we're too lazy.</p>
+        <form id="after-form" novalidate>
+          <div class="field">
+            <label for="after-email">Email</label>
+            <input id="after-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required>
+          </div>
+          <div class="field">
+            <label for="after-ig">Instagram @ <span class="opt">(optional)</span></label>
+            <input id="after-ig" name="ig" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="yourhandle">
+          </div>
+          <div class="hp" aria-hidden="true"><label for="after-website">Website</label><input id="after-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+          <button class="btn btn-primary btn-xl" type="submit">Unlock my loot</button>
+          <button class="skip-btn" id="after-skip" type="button">No thanks</button>
+          <p class="msg" id="after-msg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <!-- Confirmation + Follow -->
+      <div class="act-state" id="act-done" hidden>
+        <p class="ask-h" id="done-h">You're in.</p>
+        <p class="ask-sub" id="done-sub">Now follow us so you don't miss the next one.</p>
+        <div class="done-actions">
+          <a class="btn btn-ig btn-xl" id="done-follow" href="https://www.instagram.com/firesidechatsband/" target="_blank" rel="noopener"><svg class="ig" aria-hidden="true" focusable="false"><use href="#ig-logo"/></svg> Follow @firesidechatsband</a>
+          <a class="btn btn-ghost" id="done-photos" href="/gallery/">See tonight's photos &rsaquo;</a>
+        </div>
+        <div class="done-loot" id="after-loot" hidden>
+          <p class="loot-hello" id="after-hello">Here's your loot.</p>
+          <p class="blurb">Screenshot the voucher, save the wallpaper, and you're entered in the personal serenade raffle.</p>
           <div class="reward-grid">
             <div class="reward vc">
               <h3>Free song request</h3>
@@ -262,44 +391,32 @@
             </div>
           </div>
         </div>
+        <button class="again" id="act-again" type="button">Send another</button>
       </div>
     </section>
 
+    <p class="getlist" id="getlist-wrap">Just here for updates? <a id="get-list" href="#act">Get on the list</a></p>
 
-    <!-- Shout-outs -->
-    <section class="card shout" id="shoutout" aria-labelledby="shout-h">
-      <span class="num">No email needed</span>
-      <h2 id="shout-h">Celebrating something?</h2>
-      <p class="blurb">Birthday, anniversary, bachelorette, new job, or just out of the house for once? Tell us who and why, and we'll try to give them a shout from the stage. No promises on the timing, we're busy playing.</p>
-      <form id="shout-form" novalidate>
-        <div class="field">
-          <label for="shout-name">Who's it for? <span class="opt">(a person, a crew, or an event)</span></label>
-          <input id="shout-name" name="shout-name" type="text" maxlength="40" autocomplete="off" placeholder="Jenny, or the Acme holiday party">
-        </div>
-        <div class="field">
-          <label for="shout-occasion">What's the occasion?</label>
-          <select id="shout-occasion" name="shout-occasion">
-            <option value="Birthday">Birthday</option>
-            <option value="Anniversary">Anniversary</option>
-            <option value="Bachelor/ette">Bachelor/ette</option>
-            <option value="Engagement">Engagement</option>
-            <option value="Event or group">Event or group</option>
-            <option value="Just because">Just because</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="shout-note">Short note <span class="opt">(optional)</span></label>
-          <textarea id="shout-note" name="shout-note" rows="2" maxlength="120" placeholder="Turning 40, deny everything"></textarea>
-          <div class="count"><span id="shout-count">0</span>/120</div>
-        </div>
-        <div class="hp" aria-hidden="true"><label for="shout-website">Website</label><input id="shout-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-        <button class="btn btn-primary" type="submit">Request a shout-out</button>
-        <p class="msg" id="shout-msg" role="status" aria-live="polite"></p>
-      </form>
-    </section>
+    <details class="more" id="more">
+      <summary><span><span class="more-t">More fun stuff</span><span class="more-s">Photos, raffle, set-list voting, show dates</span></span>
+        <svg class="more-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
 
-    <a class="raffle" href="#join" aria-label="Personal serenade raffle: join the crew to enter">
+      <p class="gal-top"><a class="btn btn-ghost" id="gal-link" href="/gallery/">See tonight's photos &rsaquo;</a></p>
+      <script>
+      // Gallery link carries the current show; no show (or "general") follows tonight's show, same as the rest of the hub.
+      (function () {
+        var a = document.getElementById("gal-link"); if (!a) return;
+        function set() {
+          var raw = ""; try { raw = String(new URLSearchParams(location.search).get("show") || "").trim().slice(0, 80).replace(/[^A-Za-z0-9._\- ]/g, ""); } catch (e) {}
+          var show = window.fcResolveShow ? window.fcResolveShow(raw) : ((!raw || raw.toLowerCase() === "general") ? "shamrock-2026-12-12" : raw);
+          a.href = "/gallery/?show=" + encodeURIComponent(show);
+        }
+        set(); a.addEventListener("click", set);
+        document.addEventListener("DOMContentLoaded", set); window.addEventListener("load", set);
+      })();
+      </script>
+
+      <a class="raffle" href="#join" aria-label="Personal serenade raffle: join the crew to enter">
       <span class="raffle-tag">Tonight only &middot; raffle</span>
       <span class="raffle-title">Win a <em>personal serenade</em> from the band</span>
       <span class="raffle-copy">Drop your email = you're in the raffle for a <b>PERSONAL SERENADE</b>. Winner announced from the stage.</span>
@@ -307,7 +424,7 @@
       <span class="raffle-cta">Enter the raffle &darr;</span>
     </a>
 
-    <!-- 1. Join the crew -->
+      <!-- 1. Join the crew -->
     <section class="card" id="join" aria-labelledby="join-h">
       <span class="num">Also &middot; join the crew</span>
       <h2 id="join-h">Join the crew</h2>
@@ -348,58 +465,28 @@
       </div>
     </section>
 
-    <!-- 3. Send your clips -->
-    <section class="card" id="footage" aria-labelledby="footage-h">
-      <span class="num">Step 3</span>
-      <h2 id="footage-h">Got any footage? Wanna share pics?</h2>
-      <p class="blurb">Send us your clips and pics from tonight. The best ones go up on our Instagram story (@firesidechatsband), and we'll tag you. Fame, or at least 24 hours of it.</p>
-      <div id="uploader">
-        <label class="btn btn-primary btn-xl pick" id="pick-label" for="file-input">
-          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-          Pick photos &amp; videos</label>
-        <input id="file-input" type="file" multiple accept="image/*,video/*" class="hp-file">
-        <p class="fineprint" style="font-style:normal" id="upload-hint">Straight from your camera roll. No sign-in, no app. Up to 20 files, 2 GB each.</p>
-        <div class="crew" id="crew-call">
-          <h3>Our professional video team is in Jamaica. Help us out!</h3>
-          <p>Grab your phone, shoot the show, send us the good stuff. Get credit (by @you) when we post it.</p>
-          <label class="crew-toggle" for="up-photog"><input id="up-photog" type="checkbox"><span>I'm on the crew tonight</span></label>
-          <p class="msg" id="photog-msg" role="status" aria-live="polite" style="margin:8px 0 0"></p>
-        </div>
-        <div class="field ig-field">
-          <label for="up-ig">Your Instagram @ <span class="opt" id="ig-opt">(optional, so we can tag you)</span></label>
-          <input id="up-ig" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="yourhandle">
-        </div>
-        <details class="who">
-          <summary>Add your name or email <span class="opt">(optional, so we can credit you)</span></summary>
-          <div class="who-grid">
-            <div class="field"><label for="up-name">Name</label><input id="up-name" type="text" autocomplete="nickname" placeholder="@yourhandle"></div>
-            <div class="field"><label for="up-email">Email</label><input id="up-email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com"></div>
-          </div>
-        </details>
-        <ul class="uploads" id="upload-list" aria-live="polite"></ul>
-        <p class="msg" id="upload-msg" role="status" aria-live="polite"></p>
-        <div class="soon" id="upload-soon" hidden>
-          <strong>Uploads opening soon.</strong> We're still hooking up the tape deck. Check back in a bit, and follow us on Instagram in the meantime.
-        </div>
-      </div>
-    </section>
+    
 
-    <!-- 4. Follow -->
+      <!-- 4. Follow -->
     <section class="card" id="follow" aria-labelledby="follow-h">
-      <span class="num">Step 4</span>
+      <span class="num">Follow</span>
       <h2 id="follow-h">Follow along</h2>
       <p class="blurb">Show clips, upcoming dates, and the occasional bad decision. Hit follow so you don't miss the next one.</p>
       <a class="btn btn-ig btn-xl" href="https://www.instagram.com/firesidechatsband/" target="_blank" rel="noopener"><svg class="ig" aria-hidden="true" focusable="false"><use href="#ig-logo"/></svg> Follow @firesidechatsband</a>
     </section>
 
-    <!-- 5. Next shows -->
+    
+
+      <!-- 5. Next shows -->
     <section class="card" id="shows" aria-labelledby="shows-h">
-      <span class="num">Step 5</span>
+      <span class="num">On the road</span>
       <h2 id="shows-h">Next shows</h2>
       <div class="shows" id="show-list"></div>
     </section>
 
-    <!-- Tonight's set list + voting -->
+    
+
+      <!-- Tonight's set list + voting -->
     <section class="card" id="setlist" aria-labelledby="setlist-h">
       <span class="num">Crowd control</span>
       <h2 id="setlist-h">Tonight's set list</h2>
@@ -416,6 +503,9 @@
       <p class="msg" id="vote-msg" role="status" aria-live="polite"></p>
     </section>
 
+    
+    </details>
+
     <p class="hub-foot"><a href="/">Back to firesidechatsoc.com</a></p>
   </div>
 </main>
@@ -426,26 +516,6 @@
 <script src="/clips/tonight.js" defer></script>
 <script src="/clips/vote.js" defer></script>
 <script src="/clips/fire.js" defer></script>
-<script src="/clips/hub.js?v=direct1" defer></script>
-<script>
-// "Get on the list": smooth-scroll to the email signup and focus its email field.
-(function () {
-  var btn = document.getElementById("get-list");
-  if (!btn) return;
-  btn.addEventListener("click", function (e) {
-    var join = document.getElementById("join");
-    if (!join) return;
-    e.preventDefault();
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    join.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    var wrap = document.getElementById("join-form-wrap");
-    var email = document.getElementById("join-email");
-    if (email && wrap && !wrap.hidden) {
-      setTimeout(function () { try { email.focus({ preventScroll: true }); } catch (err) { email.focus(); } }, reduce ? 0 : 650);
-    }
-    if (history.replaceState) history.replaceState(null, "", location.pathname + location.search + "#join");
-  });
-})();
-</script>
+<script src="/clips/hub.js?v=funnel2" defer></script>
 </body>
 </html>

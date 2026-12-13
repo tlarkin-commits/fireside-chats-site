@@ -1,4 +1,5 @@
-/* Fireside Chats show-night hub (/clips and /live).
+/* Funnel layout (Dec 13, 2026): one card -> fire burn -> email ask -> confirmation + Follow; rest under More fun stuff.
+   Fireside Chats show-night hub (/clips and /live).
    Sends fan entries to the band's "Fireside Chats fan entries" Google Form. */
 (function () {
   "use strict";
@@ -168,54 +169,146 @@
     }
   });
 
-  // ---- post-burn email ask (offer the loot after the fan has already sent a request) ----
-  var afterBurn = document.getElementById("after-burn");
-  var afterWrap = document.getElementById("after-form-wrap");
-  var afterForm = document.getElementById("after-form");
-  var afterMsg = document.getElementById("after-msg");
-  var afterLoot = document.getElementById("after-loot");
-  var afterSkip = document.getElementById("after-skip");
-  var LS_ASK_DONE = "fc_after_ask_done";
+  // ---- the one card: pick -> email ask -> confirmation + Follow ----
+  function $(id) { return document.getElementById(id); }
+  var actPick = $("act-pick"), actAsk = $("act-ask"), actDone = $("act-done");
+  var afterForm = $("after-form"), afterMsg = $("after-msg"), afterLoot = $("after-loot"), afterSkip = $("after-skip");
+  var LS_ASK_DONE = "fc_after_ask_done", LS_IG2 = "fc_ig_handle";
+  var KIND_H = { request: "Your request is in.", shout: "Your shout-out is in.", pic: "Your pic is in." };
+  var curKind = "request";
   function askDone() {
     var ls = store("localStorage");
     try { return !!(ls && ls.getItem(LS_ASK_DONE)); } catch (e) { return false; }
   }
-  function showAfterLoot() {
-    if (!afterBurn || !afterLoot) return;
-    if (afterWrap) afterWrap.hidden = true;
-    afterLoot.hidden = false;
-    var n = fan().name;
-    var h = document.getElementById("after-hello");
-    if (h) h.textContent = n ? "You're in, " + n + ". Here's your loot." : "You're in. Here's your loot.";
+  function cleanIgH(v) { return String(v || "").replace(/\s+/g, "").replace(/^@+/, "").replace(/[^A-Za-z0-9._]/g, "").slice(0, 30); }
+  function view(state) {
+    if (!actPick) return;
+    actPick.hidden = state !== "pick"; actAsk.hidden = state !== "ask"; actDone.hidden = state !== "done";
+    var fs = $("act-fire"); if (fs) fs.hidden = state !== "fire";
+    var gl = $("getlist-wrap"); if (gl) gl.hidden = state !== "pick";
+    var card = $("act");
+    if (card && state !== "pick" && state !== "fire" && !(state === "ask" && curKind === "request")) setTimeout(function () { try { card.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 30);
   }
-  document.addEventListener("fc:burn-done", function () {
-    if (!afterBurn) return;
-    if (unlocked()) {
-      // already joined: just show the loot again, no second ask
-      afterBurn.hidden = false;
-      showAfterLoot();
-      return;
-    }
-    if (askDone()) return;
-    afterBurn.hidden = false;
-    setTimeout(function () { afterBurn.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 50);
+  function galleryHref() { return "/gallery/?show=" + encodeURIComponent(SHOW); }
+  function goAsk(kind) {
+    curKind = kind;
+    $("ask-h").textContent = kind === "list" ? "Get on the list." : (KIND_H[kind] || KIND_H.request);
+    $("ask-sub").textContent = kind === "list" ? "Drop your email and we'll keep you posted on the next show." : "Want tonight's photos? Drop your email.";
+    afterSkip.textContent = kind === "list" ? "Back" : "No thanks";
+    afterMsg.className = "msg"; afterMsg.textContent = "";
+    var ig = $("after-ig"); try { var sv = localStorage.getItem(LS_IG2); if (ig && sv && !ig.value) ig.value = cleanIgH(sv); } catch (e) {}
+    view("ask");
+  }
+  function goDone(kind, joinedNow) {
+    var f = fan(), n = f.name && f.name.charAt(0) !== "@" ? f.name : "";
+    var isJoined = unlocked();
+    var h = $("done-h"), sub = $("done-sub");
+    if (joinedNow) { h.textContent = n ? "You're in, " + n + "." : "You're in."; sub.textContent = "Welcome to the crew. Follow us on Instagram so you don't miss the next one."; }
+    else if (kind === "list") { h.textContent = "You're on the list."; sub.textContent = "Follow us on Instagram so you don't miss the next one."; }
+    else { h.textContent = KIND_H[kind] || KIND_H.request; sub.textContent = "Follow us on Instagram so you don't miss the next one."; }
+    afterLoot.hidden = !isJoined;
+    var hello = $("after-hello"); if (hello) hello.textContent = n ? "Here's your loot, " + n + "." : "Here's your loot.";
+    var pl = $("done-photos"); if (pl) pl.href = galleryHref();
+    view("done");
+  }
+  function showAfterLoot() {
+    // called after any successful signup (this card or the join card under More)
+    if (actAsk && !actAsk.hidden) goDone(curKind, true);
+    else if (afterLoot) { afterLoot.hidden = !unlocked(); }
+  }
+  function sent(kind) {
+    if (!actPick) return;
+    curKind = kind;
+    if (unlocked() || askDone()) goDone(kind); else goAsk(kind);
+  }
+  // Song request: burn the slip in the card right away (same fire as before), then the email ask / confirmation.
+  function requestFire(song) {
+    if (!actPick || !$("act-fire")) { sent("request"); return; }
+    curKind = "request";
+    view("fire");
+    var card = $("act");
+    if (card) setTimeout(function () { try { card.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 30);
+    var fm = $("fire-msg"); if (fm) { fm.className = "msg"; fm.textContent = ""; }
+    try { window.dispatchEvent(new Event("resize")); } catch (e) {}
+    var fired = false;
+    var next = function () { if (fired) return; fired = true; document.removeEventListener("fc:burn-done", next); sent("request"); };
+    document.addEventListener("fc:burn-done", next);
+    setTimeout(next, 6000);   // safety net if the fire can't animate
+    if (window.FC_burnRequest) window.FC_burnRequest(song, fm || $("request-msg"));
+    else next();
+  }
+  document.addEventListener("fc:sent", function (e) {
+    var kind = (e.detail && e.detail.kind) || "request";
+    if (kind === "pic") setTimeout(function () { sent(kind); }, 1100); else sent(kind);
   });
   if (afterForm) afterForm.addEventListener("submit", function (e) {
     e.preventDefault();
     if (afterForm.website && afterForm.website.value) return;
-    var emailEl = document.getElementById("after-email");
+    var emailEl = $("after-email");
     var email = clean(emailEl.value, 120);
-    var nm = document.getElementById("song-name");
-    var name = nm ? clean(nm.value, 40) : "";
-    if (submitJoin(email, name, afterMsg, emailEl)) {
-      afterLoot.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
+    var ig = cleanIgH($("after-ig").value);
+    var nm = $("song-name");
+    var name = ig ? "@" + ig : (nm ? clean(nm.value, 40) : "");
+    if (ig) { try { localStorage.setItem(LS_IG2, ig); } catch (e2) {} var up = $("up-ig"); if (up && !up.value) up.value = ig; }
+    submitJoin(email, name, afterMsg, emailEl);
   });
   if (afterSkip) afterSkip.addEventListener("click", function () {
+    if (curKind === "list") { view("pick"); return; }
     var ls = store("localStorage");
     try { if (ls) ls.setItem(LS_ASK_DONE, "1"); } catch (e) {}
-    afterBurn.hidden = true;
+    goDone(curKind);
   });
+  var again = $("act-again");
+  if (again) again.addEventListener("click", function () { view("pick"); });
+  var gl = $("get-list");
+  if (gl) gl.addEventListener("click", function (e) {
+    e.preventDefault();
+    if (unlocked()) goDone("list"); else goAsk("list");
+    setTimeout(function () { var em = $("after-email"); if (em) try { em.focus({ preventScroll: true }); } catch (e3) {} }, 400);
+  });
+
+  // ---- tabs ----
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  function selectTab(t, focus) {
+    tabs.forEach(function (x) {
+      var on = x === t;
+      x.setAttribute("aria-selected", on ? "true" : "false");
+      x.tabIndex = on ? 0 : -1;
+      var p = $(x.getAttribute("data-panel")); if (p) p.hidden = !on;
+    });
+    if (focus) t.focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { selectTab(t); });
+    t.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); selectTab(tabs[(i + 1) % tabs.length], true); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); selectTab(tabs[(i + tabs.length - 1) % tabs.length], true); }
+    });
+  });
+  if (tabs.length) selectTab(tabs[0]);
+
+  // ---- More fun stuff: open it when something inside is linked to, and re-measure the fire when it opens ----
+  var more = $("more");
+  function openMoreFor(id) {
+    var t = id && document.getElementById(id);
+    if (!t || !more || !more.contains(t)) return false;
+    more.open = true;
+    setTimeout(function () {
+      t.scrollIntoView({ behavior: "smooth", block: "start" });
+      var em = id === "join" ? $("join-email") : null;
+      if (em) setTimeout(function () { try { em.focus({ preventScroll: true }); } catch (e) {} }, 500);
+    }, 60);
+    return true;
+  }
+  if (more) {
+    more.addEventListener("toggle", function () { try { window.dispatchEvent(new Event("resize")); } catch (e) {} });
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (!a || a.id === "get-list") return;
+      if (openMoreFor(a.getAttribute("href").slice(1))) e.preventDefault();
+    });
+    if (location.hash) openMoreFor(location.hash.slice(1));
+  }
 
   // ---- 2. Request a song ----
   var pick = document.getElementById("song-pick");
@@ -263,8 +356,7 @@
     reqMsg.textContent = "";
     pick.value = ""; other.value = "";
     if (otherWrap) otherWrap.hidden = true;
-    if (window.FC_burnRequest) window.FC_burnRequest(song, reqMsg);
-    else { reqMsg.className = "msg ok"; reqMsg.textContent = "Request sent: " + song + ". We'll see what we can do."; }
+    requestFire(song);
   });
 
   // ---- Shout-outs (no email needed). Logged to the Sheet as type "shoutout":
@@ -297,7 +389,8 @@
       shoutForm.reset();
       shoutCount.textContent = "0";
       shoutMsg.className = "msg ok";
-      shoutMsg.textContent = "Got it. We'll try to give " + who + " a shout from the stage. No promises on the timing, we're busy playing.";
+      shoutMsg.textContent = "Got it. We'll try to give " + who + " a shout from the stage.";
+      document.dispatchEvent(new CustomEvent("fc:sent", { detail: { kind: "shout" } }));
     });
   }
 
@@ -756,6 +849,7 @@
       var who = fanInfo();
       call({ action: "upload_done", show: SHOW, fanName: who.fanName, email: who.email, igHandle: who.igHandle, page: location.pathname, fileId: lastFileId, count: batchDone }).catch(function () {});
       batchDone = 0;
+      try { document.dispatchEvent(new CustomEvent("fc:sent", { detail: { kind: "pic" } })); } catch (e) {}
     }
   }
   function beforeUnload(e) { e.preventDefault(); e.returnValue = ""; }

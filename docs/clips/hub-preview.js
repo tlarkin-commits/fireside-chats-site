@@ -1,4 +1,4 @@
-/* PREVIEW COPY of hub.js for /showtime-preview (funnel mockup). Live file stays /clips/hub.js.
+/* PREVIEW COPY (same as /clips/hub.js). Funnel layout (Dec 13, 2026): one card -> fire burn -> email ask -> confirmation + Follow; rest under More fun stuff.
    Fireside Chats show-night hub (/clips and /live).
    Sends fan entries to the band's "Fireside Chats fan entries" Google Form. */
 (function () {
@@ -184,9 +184,10 @@
   function view(state) {
     if (!actPick) return;
     actPick.hidden = state !== "pick"; actAsk.hidden = state !== "ask"; actDone.hidden = state !== "done";
+    var fs = $("act-fire"); if (fs) fs.hidden = state !== "fire";
     var gl = $("getlist-wrap"); if (gl) gl.hidden = state !== "pick";
     var card = $("act");
-    if (card && state !== "pick") setTimeout(function () { try { card.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 30);
+    if (card && state !== "pick" && state !== "fire" && !(state === "ask" && curKind === "request")) setTimeout(function () { try { card.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 30);
   }
   function galleryHref() { return "/gallery/?show=" + encodeURIComponent(SHOW); }
   function goAsk(kind) {
@@ -219,6 +220,22 @@
     if (!actPick) return;
     curKind = kind;
     if (unlocked() || askDone()) goDone(kind); else goAsk(kind);
+  }
+  // Song request: burn the slip in the card right away (same fire as before), then the email ask / confirmation.
+  function requestFire(song) {
+    if (!actPick || !$("act-fire")) { sent("request"); return; }
+    curKind = "request";
+    view("fire");
+    var card = $("act");
+    if (card) setTimeout(function () { try { card.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 30);
+    var fm = $("fire-msg"); if (fm) { fm.className = "msg"; fm.textContent = ""; }
+    try { window.dispatchEvent(new Event("resize")); } catch (e) {}
+    var fired = false;
+    var next = function () { if (fired) return; fired = true; document.removeEventListener("fc:burn-done", next); sent("request"); };
+    document.addEventListener("fc:burn-done", next);
+    setTimeout(next, 6000);   // safety net if the fire can't animate
+    if (window.FC_burnRequest) window.FC_burnRequest(song, fm || $("request-msg"));
+    else next();
   }
   document.addEventListener("fc:sent", function (e) {
     var kind = (e.detail && e.detail.kind) || "request";
@@ -339,9 +356,7 @@
     reqMsg.textContent = "";
     pick.value = ""; other.value = "";
     if (otherWrap) otherWrap.hidden = true;
-    var fireMsg = document.getElementById("fire-msg") || reqMsg;
-    if (window.FC_burnRequest) window.FC_burnRequest(song, fireMsg);
-    document.dispatchEvent(new CustomEvent("fc:sent", { detail: { kind: "request" } }));
+    requestFire(song);
   });
 
   // ---- Shout-outs (no email needed). Logged to the Sheet as type "shoutout":
